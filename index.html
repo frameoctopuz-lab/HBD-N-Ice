@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#FAF6F1" />
+  <meta name="theme-color" content="#1C1917" />
   <title>🎂 Happy 26th Birthday</title>
   <meta name="description" content="สุขสันต์วันเกิดครบ 26 ปีน้าาา 🎂" />
 
@@ -28,7 +28,7 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎂</text></svg>" />
   <link rel="stylesheet" href="style.css" />
 </head>
-<body>
+<body class="is-dark">
   <!-- Ambient floating warm bokeh & subtle sparkles -->
   <div class="ambient-bg" aria-hidden="true">
     <span class="orb orb-1"></span>
@@ -41,8 +41,23 @@
   <canvas id="fx-canvas" aria-hidden="true"></canvas>
 
   <main class="stage">
+    <!-- STAGE 0: Dark Room Light Switch Surprise -->
+    <section id="dark-stage" class="dark-stage" aria-label="เปิดไฟเซอร์ไพรส์">
+      <button
+        id="light-switch-btn"
+        class="lamp-btn"
+        type="button"
+        aria-label="แตะเพื่อเปิดไฟ"
+      >
+        <span class="lamp-glow" aria-hidden="true"></span>
+        <span class="lamp-bulb" aria-hidden="true">💡</span>
+      </button>
+      <p class="dark-title">มืดจัง…</p>
+      <p class="dark-subtitle">แตะที่หลอดไฟเพื่อเปิดไฟหน่อย</p>
+    </section>
+
     <!-- STAGE 1: Birthday Cake (Interactive 2 & 6 Number Candles + HBD Music Box) -->
-    <section id="cake-stage" class="cake-stage" aria-label="เป่าเค้กวันเกิด">
+    <section id="cake-stage" class="cake-stage hidden" aria-label="เป่าเค้กวันเกิด" aria-hidden="true">
       <div class="top-pill">Make a Wish</div>
       <h1 class="intro-title">มาเป่าเค้กกัน 🎂</h1>
       <p class="intro-subtitle" id="cake-subtitle">หลับตาอธิษฐานในใจก่อนนะ</p>
@@ -111,8 +126,9 @@
       </div>
     </section>
 
-    <!-- STAGE 2: Sealed Envelope -->
+    <!-- STAGE 2: Sealed Envelope (28 ธ.ค.) -->
     <section id="envelope-stage" class="envelope-stage hidden" aria-label="ซองจดหมายวันเกิด" aria-hidden="true">
+      <div class="top-pill">28 ธ.ค.</div>
       <h1 class="intro-title">For You ✉️</h1>
       <p class="intro-subtitle">เปิดอ่านดูสิ มีอะไรอยากบอกนิดหน่อย</p>
 
@@ -162,7 +178,7 @@
         </div>
 
         <div class="letter-body">
-          <p class="greeting">ถึง หนูไอซ์,</p>
+          <p class="greeting">ถึง น้องไอซ์,</p>
 
           <p>
             เผลอแป๊บเดียวก็ <strong>26 ขวบ</strong> แล้วนะ
@@ -170,20 +186,20 @@
           </p>
 
           <p>
-            ปีนี้ขอให้หนูมีความสุขที่สุดในโลก
+            นับจากวันนี้ ขอให้เป็นปีที่หนูมีความสุขที่สุด
             ยิ้มเยอะๆ กินของอร่อยให้ครบทุกอย่างที่อยากกิน
             กดบัตรคอนได้ทุกงาน
-            ไม่ต้องปวดหัวกับเรื่องอะไรทั้งนั้น ใครทำหนูหงุดหงิดก็ปล่อยผ่านไปเลย
+            ไม่ต้องปวดหัวกับเรื่องอะไรทั้งนั้น ใครทำให้หงุดหงิดก็ปล่อยผ่านไปเลย
           </p>
 
           <p>
-            ขอให้ทุกก้าวใหม่ๆ ที่กำลังเริ่มต้นในปีนี้ราบรื่น ได้เจอแต่ที่ที่ใช่และใจดีกับหนู
-            แล้วก็ขอให้ได้ออกเดินทางไปเจออากาศเย็นๆ กับวิวสีขาวสวยๆ ที่อยากไปสักทีนะ ❄️
+            ขอให้ทุกก้าวใหม่ๆ ที่กำลังเริ่มต้นราบรื่น
+            ได้เจอแต่ที่ที่ใช่และคนรอบข้างที่น่ารักกับหนู
           </p>
 
           <p>
             ขอบคุณที่เกิดมาเป็นความสดใสเล็กๆ ของโลกใบนี้
-            ขอให้ทุกวันของหนูใจดีกับหนูนะ
+            ขอให้ทุกวันต่อจากนี้ใจดีกับหนูเสมอนะ
           </p>
 
           <p class="closing">
@@ -191,16 +207,6 @@
             โตขึ้นอีกปีแล้วก็ยังน่ารักเหมือนเดิม…<br />
             หรืออาจจะน่ารักกว่าเดิมอีกนิดก็ได้ 🤫
           </p>
-        </div>
-
-        <!-- Playful toast area -->
-        <div id="playful-toast" class="playful-toast" role="status" aria-live="polite"></div>
-
-        <!-- Interactive buttons -->
-        <div class="card-actions">
-          <button id="firework-btn" class="btn-primary" type="button">
-            🎆 จุดพลุให้หนูอีก!
-          </button>
         </div>
       </article>
     </section>
