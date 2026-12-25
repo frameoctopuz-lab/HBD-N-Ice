@@ -1,5 +1,9 @@
 (() => {
   // Stage elements
+  const darkStage = document.getElementById('dark-stage');
+  const lightSwitchBtn = document.getElementById('light-switch-btn');
+  const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+
   const cakeStage = document.getElementById('cake-stage');
   const candle2 = document.getElementById('candle-2');
   const candle6 = document.getElementById('candle-6');
@@ -14,26 +18,15 @@
   const envelope = document.getElementById('envelope');
 
   const letterStage = document.getElementById('letter-stage');
-  const fireworkBtn = document.getElementById('firework-btn');
-  const playfulToast = document.getElementById('playful-toast');
 
   const floatingLayer = document.getElementById('floating-layer');
   const canvas = document.getElementById('fx-canvas');
   const ctx = canvas.getContext('2d');
 
+  let isLit = false;
   let blownCount = 0;
   let isOpened = false;
   let isTransitioning = false;
-  let toastIndex = 0;
-  let toastTimer = null;
-
-  const playfulMessages = [
-    'แอบยิ้มอยู่ล่ะสิ รู้นะ 😏',
-    'โตขึ้นอีกปีแล้ว แต่ยังน่ารักเหมือนเดิมเลย 🌷',
-    'ขอให้ปีนี้กดบัตรคอนได้ตลอดเลย! 🎫',
-    'ขอให้ปีนี้มีแต่เรื่องดีๆ เข้ามาเยอะๆ 🍰',
-    'วันนี้เป็นวันของหนู ยิ้มเยอะๆ เลย! 🎉'
-  ];
 
   // ===========================
   // Web Audio API: HBD Music Box
@@ -149,26 +142,14 @@
     scheduleHbdLoop();
   }
 
-  startHbdMusic();
-  const unlockAutoplay = () => {
-    if (!isHbdPlaying) {
-      startHbdMusic();
-    }
-    if (isHbdPlaying) {
-      window.removeEventListener('pointerdown', unlockAutoplay);
-      window.removeEventListener('touchstart', unlockAutoplay);
-    }
-  };
-  window.addEventListener('pointerdown', unlockAutoplay, { passive: true });
-  window.addEventListener('touchstart', unlockAutoplay, { passive: true });
-
   // ===========================
-  // Ambient Floating Icons (Warm & Subtle)
+  // Ambient Floating Icons
   // ===========================
   const ambientSymbols = ['✦', '·', '✧', '♡'];
   const ambientColors = ['#d4a59a', '#cfa36b', '#cbb5a3', '#c88c88'];
 
   function spawnAmbientSymbol() {
+    if (!isLit) return;
     const el = document.createElement('span');
     el.className = 'ambient-float';
     el.textContent = ambientSymbols[Math.floor(Math.random() * ambientSymbols.length)];
@@ -182,13 +163,10 @@
     setTimeout(() => el.remove(), duration * 1000);
   }
 
-  for (let i = 0; i < 6; i++) {
-    setTimeout(spawnAmbientSymbol, i * 700);
-  }
   setInterval(spawnAmbientSymbol, 1600);
 
   // ===========================
-  // Canvas Fireworks & Sparkles (Warm Champagne / Dusty Rose)
+  // Canvas Fireworks & Sparkles
   // ===========================
   let width = 0;
   let height = 0;
@@ -314,22 +292,36 @@
   requestAnimationFrame(tick);
 
   // ===========================
-  // Toast Helpers
+  // Stage 0: Turn On The Lights
   // ===========================
-  function showToastMessage(msg) {
-    playfulToast.textContent = msg;
-    playfulToast.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => {
-      playfulToast.classList.remove('show');
-    }, 3600);
-  }
+  lightSwitchBtn.addEventListener('click', () => {
+    if (isLit) return;
+    isLit = true;
 
-  function showPlayfulToast() {
-    const msg = playfulMessages[toastIndex % playfulMessages.length];
-    toastIndex += 1;
-    showToastMessage(msg);
-  }
+    // Direct user tap unlocks Web Audio reliably on iOS / Android / IG!
+    startHbdMusic();
+
+    lightSwitchBtn.classList.add('is-lit');
+    document.body.classList.remove('is-dark');
+    if (themeColorMeta) themeColorMeta.setAttribute('content', '#FAF6F1');
+
+    const rect = lightSwitchBtn.getBoundingClientRect();
+    createBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 34, 0.95);
+
+    setTimeout(() => {
+      darkStage.classList.add('fade-out');
+    }, 320);
+
+    setTimeout(() => {
+      darkStage.classList.add('hidden');
+      darkStage.setAttribute('aria-hidden', 'true');
+      cakeStage.classList.remove('hidden');
+      cakeStage.setAttribute('aria-hidden', 'false');
+      for (let i = 0; i < 5; i++) {
+        setTimeout(spawnAmbientSymbol, i * 450);
+      }
+    }, 820);
+  });
 
   // ===========================
   // Stage 1: Blow Number Candles One by One
@@ -404,15 +396,6 @@
       isTransitioning = false;
       launchCelebrationShow();
     }, 920);
-  });
-
-  // ===========================
-  // Stage 3: Letter Interactions
-  // ===========================
-  fireworkBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    launchCelebrationShow();
-    showPlayfulToast();
   });
 
   // Tap anywhere after opening to pop a mini firework
