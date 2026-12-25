@@ -228,6 +228,41 @@
     <section id="letter-stage" class="letter-stage hidden" aria-label="การ์ดอวยพรวันเกิด" aria-hidden="true">
       <article class="letter-card" id="letter-card">
         <header class="card-header">
+          <div class="card-date-badge">
+            <span>✦</span> 28 ธ.ค. <span>✦</span>
+          </div>
+
+          <!-- Delicate Minimalist Café Mini-Cake Illustration -->
+          <svg class="card-mini-cake" viewBox="0 0 88 64" fill="none" aria-hidden="true">
+            <!-- Soft warm glow behind flames -->
+            <circle cx="38" cy="12" r="9" fill="#FFE8A3" opacity="0.55" />
+            <circle cx="50" cy="12" r="9" fill="#FFE8A3" opacity="0.55" />
+            <!-- Flames -->
+            <path d="M38 6C39.8 8.8 40.3 11.2 38 13.4C35.7 11.2 36.2 8.8 38 6Z" fill="#F4A259" />
+            <path d="M38 8.6C38.9 10.1 39.1 11.4 38 12.6C36.9 11.4 37.1 10.1 38 8.6Z" fill="#FFF4B8" />
+            <path d="M50 6C51.8 8.8 52.3 11.2 50 13.4C47.7 11.2 48.2 8.8 50 6Z" fill="#F4A259" />
+            <path d="M50 8.6C50.9 10.1 51.1 11.4 50 12.6C48.9 11.4 49.1 10.1 50 8.6Z" fill="#FFF4B8" />
+            <!-- Candles -->
+            <rect x="36.2" y="14" width="3.6" height="10" rx="1.8" fill="#D59E88" />
+            <rect x="48.2" y="14" width="3.6" height="10" rx="1.8" fill="#C98882" />
+            <!-- Top tier -->
+            <rect x="25" y="23" width="38" height="15" rx="6" fill="#F2E0D2" stroke="#FFFDF9" stroke-width="1.2" />
+            <path d="M25 27.5C28 31 31 31 34 27.5C37 31 41 31 44 27.5C47 31 51 31 54 27.5C57 31 60 31 63 27.5V26C63 24.3 61.7 23 60 23H28C26.3 23 25 24.3 25 26V27.5Z" fill="#FFFDF9" />
+            <!-- Bottom tier -->
+            <rect x="16" y="37" width="56" height="17" rx="7" fill="#FAF0E6" stroke="#FFFDF9" stroke-width="1.2" />
+            <path d="M16 41.5C19.5 45 23 45 26.5 41.5C30 45 33.5 45 37 41.5C40.5 45 44 45 47.5 41.5C51 45 54.5 45 58 41.5C61.5 45 65 45 72 41.5V40C72 38.3 70.7 37 69 37H19C17.3 37 16 38.3 16 40V41.5Z" fill="#EAD4C6" />
+            <!-- Pearls -->
+            <circle cx="24" cy="50.5" r="1.6" fill="#FFFDF9" />
+            <circle cx="32" cy="50.5" r="1.6" fill="#FFFDF9" />
+            <circle cx="40" cy="50.5" r="1.6" fill="#FFFDF9" />
+            <circle cx="48" cy="50.5" r="1.6" fill="#FFFDF9" />
+            <circle cx="56" cy="50.5" r="1.6" fill="#FFFDF9" />
+            <circle cx="64" cy="50.5" r="1.6" fill="#FFFDF9" />
+            <!-- Plate -->
+            <rect x="10" y="54" width="68" height="5.5" rx="2.75" fill="#EAE0D6" />
+            <rect x="13" y="54" width="62" height="2.4" rx="1.2" fill="#FFFFFF" opacity="0.85" />
+          </svg>
+
           <p class="script-title">Happy 26th Birthday</p>
         </header>
 
@@ -273,9 +308,39 @@
             <span class="phrase">แล้วก็ขอให้น่ารักแบบนี้</span><wbr><span class="phrase">ไปตลอดเลย 🫶🏻</span>
           </p>
         </div>
+
+        <footer class="card-footer-mark" aria-hidden="true">
+          <span>28 DEC 2026</span>
+        </footer>
       </article>
+
+      <div class="letter-actions">
+        <button id="save-card-btn" class="btn-save-card" type="button">
+          <svg class="save-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          <span id="save-card-label">บันทึกการ์ดเก็บไว้ 🤍</span>
+        </button>
+      </div>
     </section>
   </main>
+
+  <!-- iPhone-Friendly Image Preview Modal (Guaranteed Long-Press Save Fallback) -->
+  <div id="save-modal" class="save-modal hidden" role="dialog" aria-modal="true" aria-label="บันทึกรูปการ์ดวันเกิด">
+    <div class="save-modal-backdrop" id="save-modal-backdrop"></div>
+    <div class="save-modal-sheet">
+      <img id="save-preview-img" class="save-preview-img" alt="การ์ดอวยพรวันเกิดหนูไอซ์ครบ 26 ปี" />
+      <p class="save-modal-tip">
+        <span class="phrase">กดค้างที่รูปภาพ</span>
+        <span class="phrase">แล้วเลือก “บันทึกรูปภาพ” นะ 🤍</span>
+      </p>
+      <div class="save-modal-actions">
+        <button id="save-modal-close" class="btn-modal-close" type="button">ปิดหน้าต่าง</button>
+      </div>
+    </div>
+  </div>
 
   <script src="script.js"></script>
 </body>

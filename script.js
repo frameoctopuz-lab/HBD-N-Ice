@@ -21,6 +21,12 @@
   const envelope = document.getElementById('envelope');
 
   const letterStage = document.getElementById('letter-stage');
+  const saveCardBtn = document.getElementById('save-card-btn');
+  const saveCardLabel = document.getElementById('save-card-label');
+  const saveModal = document.getElementById('save-modal');
+  const saveModalBackdrop = document.getElementById('save-modal-backdrop');
+  const saveModalClose = document.getElementById('save-modal-close');
+  const savePreviewImg = document.getElementById('save-preview-img');
 
   const floatingLayer = document.getElementById('floating-layer');
   const canvas = document.getElementById('fx-canvas');
@@ -969,7 +975,442 @@
   // Tap anywhere after opening to pop a mini firework
   document.addEventListener('pointerdown', (e) => {
     if (!isOpened) return;
+    if (saveModal && !saveModal.classList.contains('hidden')) return;
     if (e.target.closest('button')) return;
     createBurst(e.clientX, e.clientY, 24, 0.85);
   });
+
+  // ===========================
+  // High-Res Keepsake Postcard Image Generator (100% iPhone-Compatible Save)
+  // ===========================
+  function drawRoundedRectPath(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.lineTo(x + w - r, y);
+    c.quadraticCurveTo(x + w, y, x + w, y + r);
+    c.lineTo(x + w, y + h - r);
+    c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    c.lineTo(x + r, y + h);
+    c.quadraticCurveTo(x, y + h, x, y + h - r);
+    c.lineTo(x, y + r);
+    c.quadraticCurveTo(x, y, x + r, y);
+    c.closePath();
+  }
+
+  function drawCanvasMiniCake(c, cx, topY) {
+    c.save();
+    c.translate(cx, topY);
+
+    // Warm candlelight glow
+    [-16, 16].forEach((fx) => {
+      const glow = c.createRadialGradient(fx, 14, 2, fx, 14, 24);
+      glow.addColorStop(0, 'rgba(255, 226, 142, 0.72)');
+      glow.addColorStop(1, 'rgba(255, 226, 142, 0)');
+      c.fillStyle = glow;
+      c.beginPath();
+      c.arc(fx, 14, 24, 0, Math.PI * 2);
+      c.fill();
+
+      // Flame outer
+      c.fillStyle = '#F4A259';
+      c.beginPath();
+      c.moveTo(fx, 0);
+      c.quadraticCurveTo(fx + 7, 10, fx, 19);
+      c.quadraticCurveTo(fx - 7, 10, fx, 0);
+      c.fill();
+
+      // Flame inner
+      c.fillStyle = '#FFF5BD';
+      c.beginPath();
+      c.moveTo(fx, 6);
+      c.quadraticCurveTo(fx + 3.5, 11.5, fx, 16.5);
+      c.quadraticCurveTo(fx - 3.5, 11.5, fx, 6);
+      c.fill();
+    });
+
+    // Candles
+    drawRoundedRectPath(c, -21, 20, 10, 26, 5);
+    c.fillStyle = '#D59E88';
+    c.fill();
+
+    drawRoundedRectPath(c, 11, 20, 10, 26, 5);
+    c.fillStyle = '#C98882';
+    c.fill();
+
+    // Top tier
+    drawRoundedRectPath(c, -52, 44, 104, 38, 14);
+    c.fillStyle = '#F2E0D2';
+    c.fill();
+    c.strokeStyle = '#FFFDF9';
+    c.lineWidth = 3;
+    c.stroke();
+
+    // Top icing band
+    drawRoundedRectPath(c, -52, 44, 104, 14, 10);
+    c.fillStyle = '#FFFDF9';
+    c.fill();
+    [-38, -19, 0, 19, 38].forEach((dx, i) => {
+      drawRoundedRectPath(c, dx - 7, 50, 14, i % 2 === 0 ? 15 : 20, 7);
+      c.fillStyle = '#FFFDF9';
+      c.fill();
+    });
+
+    // Bottom tier
+    drawRoundedRectPath(c, -76, 80, 152, 44, 16);
+    c.fillStyle = '#FAF0E6';
+    c.fill();
+    c.strokeStyle = '#FFFDF9';
+    c.lineWidth = 3;
+    c.stroke();
+
+    // Bottom icing drips
+    drawRoundedRectPath(c, -76, 80, 152, 13, 10);
+    c.fillStyle = '#EAD4C6';
+    c.fill();
+    [-58, -35, -12, 12, 35, 58].forEach((dx, i) => {
+      drawRoundedRectPath(c, dx - 8, 86, 16, i % 2 === 0 ? 14 : 19, 8);
+      c.fillStyle = '#EAD4C6';
+      c.fill();
+    });
+
+    // Pearls
+    c.fillStyle = '#FFFDF9';
+    [-56, -34, -12, 12, 34, 56].forEach((px) => {
+      c.beginPath();
+      c.arc(px, 115, 4, 0, Math.PI * 2);
+      c.fill();
+    });
+
+    // Plate
+    drawRoundedRectPath(c, -94, 123, 188, 14, 7);
+    c.fillStyle = '#E8DDD2';
+    c.fill();
+    drawRoundedRectPath(c, -86, 123, 172, 6, 3);
+    c.fillStyle = '#FFFFFF';
+    c.fill();
+
+    c.restore();
+  }
+
+  function renderCardDataUrl() {
+    const W = 1080;
+    const H = 1720;
+    const out = document.createElement('canvas');
+    out.width = W;
+    out.height = H;
+    const c = out.getContext('2d');
+
+    // 1. Warm café backdrop gradient
+    const bgGrad = c.createLinearGradient(0, 0, W * 0.35, H);
+    bgGrad.addColorStop(0, '#FAF6F1');
+    bgGrad.addColorStop(0.52, '#F3EAE1');
+    bgGrad.addColorStop(1, '#FBF8F4');
+    c.fillStyle = bgGrad;
+    c.fillRect(0, 0, W, H);
+
+    // Subtle soft bokeh orbs
+    [
+      { x: 140, y: 180, r: 290, color: 'rgba(240, 223, 209, 0.6)' },
+      { x: 960, y: H - 180, r: 300, color: 'rgba(238, 218, 213, 0.58)' },
+      { x: 930, y: 540, r: 220, color: 'rgba(243, 230, 214, 0.52)' }
+    ].forEach((orb) => {
+      const g = c.createRadialGradient(orb.x, orb.y, 10, orb.x, orb.y, orb.r);
+      g.addColorStop(0, orb.color);
+      g.addColorStop(1, 'rgba(250, 246, 241, 0)');
+      c.fillStyle = g;
+      c.beginPath();
+      c.arc(orb.x, orb.y, orb.r, 0, Math.PI * 2);
+      c.fill();
+    });
+
+    // Subtle decorative corner sparkles in outer backdrop
+    c.fillStyle = 'rgba(207, 163, 107, 0.45)';
+    c.font = '28px serif';
+    c.textAlign = 'center';
+    c.fillText('✦', 92, 106);
+    c.fillText('✧', 990, 148);
+    c.fillText('✦', 980, H - 96);
+    c.fillText('✧', 102, H - 116);
+
+    // 2. Main Keepsake Card
+    const cardX = 68;
+    const cardY = 66;
+    const cardW = W - 136;
+    const cardH = H - 132;
+
+    c.save();
+    c.shadowColor = 'rgba(128, 96, 84, 0.16)';
+    c.shadowBlur = 52;
+    c.shadowOffsetY = 20;
+    drawRoundedRectPath(c, cardX, cardY, cardW, cardH, 48);
+    const cardGrad = c.createLinearGradient(0, cardY, 0, cardY + cardH);
+    cardGrad.addColorStop(0, '#FFFEFB');
+    cardGrad.addColorStop(1, '#FCF8F3');
+    c.fillStyle = cardGrad;
+    c.fill();
+    c.restore();
+
+    // Card outer border
+    drawRoundedRectPath(c, cardX, cardY, cardW, cardH, 48);
+    c.strokeStyle = '#E8DDD2';
+    c.lineWidth = 3;
+    c.stroke();
+
+    // Top rose-gold accent ribbon (clipped to card)
+    c.save();
+    drawRoundedRectPath(c, cardX, cardY, cardW, cardH, 48);
+    c.clip();
+    const barGrad = c.createLinearGradient(cardX, 0, cardX + cardW, 0);
+    barGrad.addColorStop(0, '#E8D5C4');
+    barGrad.addColorStop(0.25, '#CFA38E');
+    barGrad.addColorStop(0.5, '#D8B5A6');
+    barGrad.addColorStop(0.75, '#CFA38E');
+    barGrad.addColorStop(1, '#E8D5C4');
+    c.fillStyle = barGrad;
+    c.fillRect(cardX, cardY, cardW, 11);
+    c.restore();
+
+    // Inner letterpress hairline frame
+    drawRoundedRectPath(c, cardX + 24, cardY + 24, cardW - 48, cardH - 48, 34);
+    c.strokeStyle = 'rgba(218, 198, 180, 0.55)';
+    c.lineWidth = 2;
+    c.stroke();
+
+    // 3. Date Pill Badge (✦ 28 ธ.ค. ✦)
+    const pillW = 228;
+    const pillH = 54;
+    const pillX = (W - pillW) / 2;
+    const pillY = cardY + 56;
+    drawRoundedRectPath(c, pillX, pillY, pillW, pillH, 27);
+    c.fillStyle = 'rgba(246, 236, 226, 0.78)';
+    c.fill();
+    c.strokeStyle = 'rgba(207, 163, 107, 0.42)';
+    c.lineWidth = 2;
+    c.stroke();
+
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.font = '700 26px "Mali", sans-serif';
+    c.fillStyle = '#B86F6D';
+    c.fillText('✦  28 ธ.ค.  ✦', W / 2, pillY + pillH / 2 + 1);
+
+    // 4. Mini Café Cake Illustration
+    drawCanvasMiniCake(c, W / 2, pillY + 68);
+
+    // 5. Script Title
+    c.textAlign = 'center';
+    c.textBaseline = 'alphabetic';
+    c.font = '700 68px "Dancing Script", cursive';
+    c.fillStyle = '#B86F6D';
+    c.fillText('Happy 26th Birthday', W / 2, pillY + 278);
+
+    // 6. Golden Divider
+    const divY = pillY + 314;
+    const leftGrad = c.createLinearGradient(cardX + 90, divY, W / 2 - 28, divY);
+    leftGrad.addColorStop(0, 'rgba(226, 212, 200, 0)');
+    leftGrad.addColorStop(1, '#E2D4C8');
+    c.strokeStyle = leftGrad;
+    c.lineWidth = 2;
+    c.beginPath();
+    c.moveTo(cardX + 90, divY);
+    c.lineTo(W / 2 - 28, divY);
+    c.stroke();
+
+    const rightGrad = c.createLinearGradient(W / 2 + 28, divY, cardX + cardW - 90, divY);
+    rightGrad.addColorStop(0, '#E2D4C8');
+    rightGrad.addColorStop(1, 'rgba(226, 212, 200, 0)');
+    c.strokeStyle = rightGrad;
+    c.beginPath();
+    c.moveTo(W / 2 + 28, divY);
+    c.lineTo(cardX + cardW - 90, divY);
+    c.stroke();
+
+    c.fillStyle = '#CFA36B';
+    c.font = '24px serif';
+    c.fillText('✦', W / 2, divY + 8);
+
+    // 7. Letter Body (Balanced handcrafted Thai lines - zero broken words!)
+    const leftX = cardX + 78;
+    let y = divY + 70;
+    const lineH = 54;
+    c.textAlign = 'left';
+
+    // Greeting
+    c.font = '700 35px "Mali", sans-serif';
+    c.fillStyle = '#B86F6D';
+    c.fillText('ถึง หนูไอซ์, 🌷', leftX, y);
+    y += 66;
+
+    // P1
+    c.font = '500 32px "Mali", sans-serif';
+    c.fillStyle = '#3F3431';
+    c.fillText('เผลอแป๊บเดียวก็ 26 ขวบ แล้วนะ', leftX, y);
+    y += 50;
+    c.font = '400 29.5px "Mali", sans-serif';
+    c.fillStyle = '#6F5F5A';
+    c.fillText('(ยังเด็กอยู่แหละ… มั้ง 😜)', leftX, y);
+    y += 76;
+
+    // P2
+    c.font = '400 31px "Mali", sans-serif';
+    c.fillStyle = '#3F3431';
+    [
+      'นับจากวันนี้ ขอให้เป็นปีที่หนูมีความสุขที่สุด',
+      'ยิ้มเยอะๆ 😊 ได้กินแต่ของอร่อยๆ 🍰',
+      'กดบัตรคอนได้ทุกงาน 🎫 ไม่ต้องปวดหัว',
+      'กับเรื่องอะไรทั้งนั้น ใครทำให้หงุดหงิด',
+      'ก็ปล่อยผ่านไปเลย'
+    ].forEach((line) => {
+      c.fillText(line, leftX, y);
+      y += lineH;
+    });
+    y += 24;
+
+    // P3
+    [
+      'ขอให้ทุกก้าวใหม่ๆ ที่กำลังเริ่มต้นราบรื่น',
+      'ได้เจอแต่ที่ที่เหมาะกับหนู',
+      'และคนรอบข้างที่น่ารักกับหนู 🤍'
+    ].forEach((line) => {
+      c.fillText(line, leftX, y);
+      y += lineH;
+    });
+    y += 24;
+
+    // P4
+    [
+      'ขอบคุณที่เป็นความสดใสเล็กๆ ของโลกใบนี้ ☀️',
+      'ขอให้ทุกวันต่อจากนี้ใจดีกับหนูเสมอนะ ✨'
+    ].forEach((line) => {
+      c.fillText(line, leftX, y);
+      y += lineH;
+    });
+    y += 18;
+
+    // 8. Closing Highlight Box
+    const boxX = cardX + 64;
+    const boxW = cardW - 128;
+    const boxH = 198;
+    drawRoundedRectPath(c, boxX, y, boxW, boxH, 28);
+    const boxGrad = c.createLinearGradient(boxX, y, boxX + boxW, y + boxH);
+    boxGrad.addColorStop(0, '#F9F3EC');
+    boxGrad.addColorStop(1, '#FAF6F0');
+    c.fillStyle = boxGrad;
+    c.fill();
+    c.save();
+    c.setLineDash([10, 8]);
+    c.strokeStyle = '#DECBBD';
+    c.lineWidth = 2.5;
+    c.stroke();
+    c.restore();
+
+    c.fillStyle = '#4D3E3A';
+    c.font = '500 30px "Mali", sans-serif';
+    c.fillText('ดูแลตัวเองดีๆ ด้วยล่ะ อย่านอนดึกนัก', boxX + 36, y + 58);
+    c.fillText('พักผ่อนเยอะๆ 🌙', boxX + 36, y + 108);
+    c.fillText('แล้วก็ขอให้น่ารักแบบนี้ไปตลอดเลย 🫶🏻', boxX + 36, y + 158);
+
+    // 9. Footer Keepsake Stamp
+    const footerY = cardY + cardH - 60;
+    c.strokeStyle = 'rgba(226, 212, 200, 0.58)';
+    c.lineWidth = 2;
+    c.beginPath();
+    c.moveTo(cardX + 78, footerY - 38);
+    c.lineTo(cardX + cardW - 78, footerY - 38);
+    c.stroke();
+
+    c.textAlign = 'center';
+    c.font = '500 22px "Prompt", sans-serif';
+    c.fillStyle = '#9B8B84';
+    c.fillText('28 DEC 2026', W / 2, footerY);
+
+    return out.toDataURL('image/png');
+  }
+
+  function dataUrlToFile(dataUrl, fileName) {
+    const parts = dataUrl.split(',');
+    const byteString = atob(parts[1]);
+    const bytes = new Uint8Array(byteString.length);
+    for (let i = 0; i < byteString.length; i++) {
+      bytes[i] = byteString.charCodeAt(i);
+    }
+    return new File([bytes], fileName, { type: 'image/png' });
+  }
+
+  function openSaveModal(dataUrl) {
+    if (!saveModal || !savePreviewImg) return;
+    savePreviewImg.src = dataUrl;
+    saveModal.classList.remove('hidden');
+  }
+
+  function closeSaveModal() {
+    if (!saveModal) return;
+    saveModal.classList.add('hidden');
+  }
+
+  if (saveModalBackdrop) saveModalBackdrop.addEventListener('click', closeSaveModal);
+  if (saveModalClose) saveModalClose.addEventListener('click', closeSaveModal);
+
+  if (saveCardBtn) {
+    saveCardBtn.addEventListener('click', async () => {
+      const originalText = saveCardLabel ? saveCardLabel.textContent : 'บันทึกการ์ดเก็บไว้ 🤍';
+      if (saveCardLabel) saveCardLabel.textContent = 'กำลังสร้างภาพการ์ด…';
+      saveCardBtn.disabled = true;
+
+      try {
+        // Generate synchronously so iOS Safari preserves user-gesture activation for Share Sheet
+        const dataUrl = renderCardDataUrl();
+        const fileName = 'HBD-26th-NIce.png';
+        const isIOS = /iP(hone|ad|od)/i.test(navigator.userAgent) ||
+          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+        // 1. Try native iOS / mobile Share Sheet first (1-tap "Save Image" to Photos)
+        if (navigator.share && navigator.canShare) {
+          const file = dataUrlToFile(dataUrl, fileName);
+          if (navigator.canShare({ files: [file] })) {
+            try {
+              await navigator.share({
+                files: [file],
+                title: 'Happy 26th Birthday'
+              });
+              if (saveCardLabel) saveCardLabel.textContent = 'เรียบร้อยแล้ว ✨';
+              setTimeout(() => {
+                if (saveCardLabel) saveCardLabel.textContent = originalText;
+                saveCardBtn.disabled = false;
+              }, 1600);
+              return;
+            } catch (err) {
+              // User dismissed share sheet intentionally
+              if (err && err.name === 'AbortError') {
+                if (saveCardLabel) saveCardLabel.textContent = originalText;
+                saveCardBtn.disabled = false;
+                return;
+              }
+              // Otherwise fall through to guaranteed long-press preview modal
+            }
+          }
+        }
+
+        // 2. Guaranteed iPhone / In-App Browser fallback: show crisp <img> modal for long-press Save Image
+        if (isIOS || /Instagram|Line|FBAN|FBAV/i.test(navigator.userAgent)) {
+          openSaveModal(dataUrl);
+        } else {
+          // Desktop / standard Android browser direct download + modal backup
+          const link = document.createElement('a');
+          link.href = dataUrl;
+          link.download = fileName;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+        }
+      } catch (_) {
+        // Graceful fallback
+      } finally {
+        if (saveCardLabel && saveCardLabel.textContent === 'กำลังสร้างภาพการ์ด…') {
+          saveCardLabel.textContent = originalText;
+        }
+        saveCardBtn.disabled = false;
+      }
+    });
+  }
 })();

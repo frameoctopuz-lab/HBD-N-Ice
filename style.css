@@ -1449,8 +1449,8 @@ body.is-dark .ambient-bg {
   position: relative;
   width: 100%;
   background: linear-gradient(180deg, #fffefb 0%, #fcf8f3 100%);
-  border-radius: 24px;
-  padding: 34px 24px 28px;
+  border-radius: 26px;
+  padding: 28px 24px 24px;
   border: 1.5px solid var(--paper-edge);
   box-shadow:
     0 24px 60px rgba(128, 96, 84, 0.14),
@@ -1466,11 +1466,56 @@ body.is-dark .ambient-bg {
   right: 0;
   height: 5px;
   background: linear-gradient(90deg, #e8d5c4, #cfa38e, #d8b5a6, #cfa38e, #e8d5c4);
+  z-index: 2;
+}
+
+/* Delicate inner stationery letterpress frame */
+.letter-card::after {
+  content: '';
+  position: absolute;
+  inset: 11px;
+  border-radius: 17px;
+  border: 1px solid rgba(218, 198, 180, 0.48);
+  pointer-events: none;
+  z-index: 1;
 }
 
 .card-header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
-  margin-bottom: 14px;
+  margin-bottom: 10px;
+}
+
+.card-date-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 14px;
+  margin-bottom: 6px;
+  border-radius: 999px;
+  background: rgba(246, 236, 226, 0.72);
+  border: 1px solid rgba(207, 163, 107, 0.34);
+  font-family: 'Mali', cursive;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--accent-deep);
+  letter-spacing: 0.04em;
+}
+
+.card-date-badge span {
+  font-size: 0.68rem;
+  color: var(--gold);
+}
+
+.card-mini-cake {
+  width: 68px;
+  height: 50px;
+  margin: 2px 0 2px;
+  filter: drop-shadow(0 4px 8px rgba(155, 118, 96, 0.14));
 }
 
 .script-title {
@@ -1544,6 +1589,148 @@ body.is-dark .ambient-bg {
   background: linear-gradient(135deg, #f9f3ec 0%, #faf6f0 100%);
   border: 1px dashed #decbbd;
   color: #4d3e3a;
+}
+
+.card-footer-mark {
+  position: relative;
+  z-index: 2;
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(226, 212, 200, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  color: var(--ink-muted);
+}
+
+.card-footer-mark i {
+  font-style: normal;
+  color: var(--gold);
+}
+
+.letter-actions {
+  margin-top: 16px;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.btn-save-card {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 22px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(184, 111, 109, 0.28);
+  background: rgba(255, 253, 249, 0.92);
+  color: var(--accent-deep);
+  font-family: 'Prompt', sans-serif;
+  font-size: clamp(0.86rem, 3.6vw, 0.92rem);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(135, 102, 88, 0.12);
+  backdrop-filter: blur(8px);
+  touch-action: manipulation;
+  transition: transform 0.16s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.btn-save-card:hover {
+  background: #fffdf9;
+  box-shadow: 0 12px 28px rgba(135, 102, 88, 0.18);
+}
+
+.btn-save-card:active {
+  transform: scale(0.96);
+}
+
+.save-icon {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+/* Save Preview Modal (iPhone Guaranteed Long-Press Save) */
+.save-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(20px, env(safe-area-inset-top)) 18px max(22px, env(safe-area-inset-bottom));
+  animation: fadeInUp 0.28s ease both;
+}
+
+.save-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(26, 20, 18, 0.8);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.save-modal-sheet {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 360px;
+  max-height: 92dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.save-preview-img {
+  width: 100%;
+  max-height: 70dvh;
+  object-fit: contain;
+  border-radius: 20px;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.45);
+  -webkit-touch-callout: default;
+  user-select: auto;
+}
+
+.save-modal-tip {
+  margin: 0;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: rgba(255, 253, 249, 0.94);
+  color: var(--ink);
+  font-size: clamp(0.8rem, 3.4vw, 0.88rem);
+  font-weight: 500;
+  text-align: center;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+}
+
+.save-modal-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.btn-modal-close {
+  border: 1px solid rgba(255, 253, 249, 0.35);
+  background: rgba(255, 253, 249, 0.14);
+  color: #fffdf9;
+  font-family: 'Prompt', sans-serif;
+  font-size: 0.88rem;
+  font-weight: 500;
+  padding: 9px 24px;
+  border-radius: 999px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 0.16s ease, transform 0.14s ease;
+}
+
+.btn-modal-close:active {
+  transform: scale(0.96);
+  background: rgba(255, 253, 249, 0.24);
 }
 
 .btn-primary {
