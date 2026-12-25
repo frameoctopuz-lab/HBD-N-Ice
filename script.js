@@ -6,7 +6,6 @@
   const cakeSubtitle = document.getElementById('cake-subtitle');
   const cakeControls = document.getElementById('cake-controls');
   const cakeNext = document.getElementById('cake-next');
-  const hbdMusicBtn = document.getElementById('hbd-music-btn');
   const toEnvelopeBtn = document.getElementById('to-envelope-btn');
 
   const envelopeStage = document.getElementById('envelope-stage');
@@ -156,20 +155,40 @@
   }
 
   function startHbdMusic() {
-    ensureAudioCtx();
-    if (isHbdPlaying) return;
+    const ctxAudio = ensureAudioCtx();
+    if (!ctxAudio || isHbdPlaying) return;
+    if (ctxAudio.state === 'suspended') {
+      ctxAudio.resume().then(() => {
+        if (!isOpened && !isHbdPlaying && ctxAudio.state === 'running') {
+          isHbdPlaying = true;
+          scheduleHbdLoop();
+        }
+      }).catch(() => {});
+      return;
+    }
     isHbdPlaying = true;
-    hbdMusicBtn.classList.add('is-playing');
-    hbdMusicBtn.textContent = '🔊 กำลังเล่นเพลง HBD (แตะเพื่อปิด)';
     scheduleHbdLoop();
   }
 
   function stopHbdMusic() {
     isHbdPlaying = false;
     clearHbdTimers();
-    hbdMusicBtn.classList.remove('is-playing');
-    hbdMusicBtn.textContent = '🎵 เปิดเพลง HBD คลอก่อนเป่า';
   }
+
+  // Try auto-playing HBD music immediately on load; if mobile browser blocks autoplay,
+  // automatically start on the very first touch/tap anywhere on the screen.
+  startHbdMusic();
+  const unlockAutoplay = () => {
+    if (!isOpened && !isHbdPlaying) {
+      startHbdMusic();
+    }
+    if (isHbdPlaying || isOpened) {
+      window.removeEventListener('pointerdown', unlockAutoplay);
+      window.removeEventListener('touchstart', unlockAutoplay);
+    }
+  };
+  window.addEventListener('pointerdown', unlockAutoplay, { passive: true });
+  window.addEventListener('touchstart', unlockAutoplay, { passive: true });
 
   // ===========================
   // Ambient Floating Icons
@@ -360,15 +379,6 @@
   // ===========================
   // Stage 1: Cake Interactions
   // ===========================
-  hbdMusicBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    if (isHbdPlaying) {
-      stopHbdMusic();
-    } else {
-      startHbdMusic();
-    }
-  });
-
   cakeBtn.addEventListener('click', () => {
     if (isBlown) return;
     isBlown = true;
@@ -478,6 +488,7 @@
     cakeControls.classList.remove('hidden');
     cakeNext.classList.add('hidden');
     cakeStage.classList.remove('hidden');
+    startHbdMusic();
   });
 
   // Tap anywhere after opening to pop a mini pastel firework
