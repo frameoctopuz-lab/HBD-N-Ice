@@ -29,26 +29,25 @@
   let isTransitioning = false;
 
   // ===========================
-  // Web Audio API: HBD Music Box
+  // Web Audio Engine
   // ===========================
   let audioCtx = null;
   let isHbdPlaying = false;
   let hbdLoopTimer = null;
   const hbdStepTimers = [];
 
+  let isWarmBgmPlaying = false;
+  let warmBgmTimer = null;
+  const warmBgmStepTimers = [];
+
   const NOTE = {
-    G4: 392.0,
-    A4: 440.0,
-    B4: 493.88,
-    C5: 523.25,
-    D5: 587.33,
-    E5: 659.25,
-    F5: 698.46,
-    G5: 783.99,
-    A5: 880.0,
-    C6: 1046.5
+    C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.0, A3: 220.0, B3: 246.94,
+    C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.0, A4: 440.0, B4: 493.88,
+    C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.0, B5: 987.77,
+    C6: 1046.5, D6: 1174.66, E6: 1318.51, G6: 1567.98
   };
 
+  // Classic "Happy Birthday" Music Box
   const hbdMelody = [
     [NOTE.G4, 0.75], [NOTE.G4, 0.25], [NOTE.A4, 1], [NOTE.G4, 1], [NOTE.C5, 1], [NOTE.B4, 2],
     [NOTE.G4, 0.75], [NOTE.G4, 0.25], [NOTE.A4, 1], [NOTE.G4, 1], [NOTE.D5, 1], [NOTE.C5, 2],
@@ -83,11 +82,11 @@
     overtone.frequency.setValueAtTime(freq * 2, now);
 
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.15, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.14, now + 0.02);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + Math.max(durationSec * 1.45, 0.65));
 
     overtoneGain.gain.setValueAtTime(0.0001, now);
-    overtoneGain.gain.exponentialRampToValueAtTime(0.032, now + 0.015);
+    overtoneGain.gain.exponentialRampToValueAtTime(0.03, now + 0.015);
     overtoneGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
 
     osc.connect(gain);
@@ -131,7 +130,7 @@
     if (!ctxAudio || isHbdPlaying) return;
     if (ctxAudio.state === 'suspended') {
       ctxAudio.resume().then(() => {
-        if (!isHbdPlaying && ctxAudio.state === 'running') {
+        if (!isOpened && !isHbdPlaying && ctxAudio.state === 'running') {
           isHbdPlaying = true;
           scheduleHbdLoop();
         }
@@ -140,6 +139,178 @@
     }
     isHbdPlaying = true;
     scheduleHbdLoop();
+  }
+
+  function stopHbdMusic() {
+    isHbdPlaying = false;
+    clearHbdTimers();
+  }
+
+  // ===========================
+  // Envelope Open Sound Effect (Paper Whoosh + Magical Harp Chime)
+  // ===========================
+  function playEnvelopeOpenSfx() {
+    const ctxAudio = ensureAudioCtx();
+    if (!ctxAudio) return;
+    const now = ctxAudio.currentTime;
+
+    // 1. Soft paper rustle / whoosh
+    const bufferSize = Math.floor(ctxAudio.sampleRate * 0.28);
+    const noiseBuffer = ctxAudio.createBuffer(1, bufferSize, ctxAudio.sampleRate);
+    const data = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufferSize) * Math.PI);
+    }
+    const noise = ctxAudio.createBufferSource();
+    noise.buffer = noiseBuffer;
+
+    const filter = ctxAudio.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(900, now);
+    filter.frequency.exponentialRampToValueAtTime(2400, now + 0.24);
+    filter.Q.value = 1.4;
+
+    const noiseGain = ctxAudio.createGain();
+    noiseGain.gain.setValueAtTime(0.001, now);
+    noiseGain.gain.linearRampToValueAtTime(0.075, now + 0.06);
+    noiseGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+
+    noise.connect(filter);
+    filter.connect(noiseGain);
+    noiseGain.connect(ctxAudio.destination);
+    noise.start(now);
+
+    // 2. Ascending warm harp / celesta sparkle chime
+    const chimeNotes = [NOTE.C5, NOTE.E5, NOTE.G5, NOTE.B5, NOTE.D6, NOTE.G6];
+    chimeNotes.forEach((freq, idx) => {
+      const startAt = now + 0.09 + idx * 0.075;
+      const osc = ctxAudio.createOscillator();
+      const harmonic = ctxAudio.createOscillator();
+      const gain = ctxAudio.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, startAt);
+
+      harmonic.type = 'triangle';
+      harmonic.frequency.setValueAtTime(freq * 2, startAt);
+
+      const hGain = ctxAudio.createGain();
+      hGain.gain.value = 0.18;
+
+      gain.gain.setValueAtTime(0.0001, startAt);
+      gain.gain.exponentialRampToValueAtTime(0.11 - idx * 0.008, startAt + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startAt + 1.15);
+
+      osc.connect(gain);
+      harmonic.connect(hGain);
+      hGain.connect(gain);
+      gain.connect(ctxAudio.destination);
+
+      osc.start(startAt);
+      harmonic.start(startAt);
+      osc.stop(startAt + 1.2);
+      harmonic.stop(startAt + 1.2);
+    });
+  }
+
+  // ===========================
+  // Emotional Warm Piano BGM (Plays gently while reading the card)
+  // ===========================
+  function playWarmPianoTone(freq, volume = 0.06, duration = 2.6, isMelody = false) {
+    if (!audioCtx || !isWarmBgmPlaying) return;
+    const now = audioCtx.currentTime;
+
+    const osc1 = audioCtx.createOscillator();
+    const osc2 = audioCtx.createOscillator();
+    const filter = audioCtx.createBiquadFilter();
+    const gain = audioCtx.createGain();
+
+    osc1.type = 'sine';
+    osc1.frequency.setValueAtTime(freq, now);
+
+    osc2.type = 'triangle';
+    osc2.frequency.setValueAtTime(freq * (isMelody ? 2 : 1.0015), now);
+
+    const osc2Gain = audioCtx.createGain();
+    osc2Gain.gain.value = isMelody ? 0.14 : 0.35;
+
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(isMelody ? 2200 : 1200, now);
+    filter.frequency.exponentialRampToValueAtTime(620, now + duration);
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(volume, now + (isMelody ? 0.035 : 0.12));
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+    osc1.connect(filter);
+    osc2.connect(osc2Gain);
+    osc2Gain.connect(filter);
+    filter.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    osc1.start(now);
+    osc2.start(now);
+    osc1.stop(now + duration + 0.05);
+    osc2.stop(now + duration + 0.05);
+  }
+
+  // Tender, heartfelt 8-bar progression in C Major (Fmaj7 -> G6 -> Em7 -> Am7 -> Dm7 -> G7 -> Cmaj7 -> Cmaj9)
+  const warmProgression = [
+    { bass: NOTE.F3, chord: [NOTE.C4, NOTE.E4, NOTE.A4], melody: [[0.4, NOTE.E5], [1.6, NOTE.D5], [2.4, NOTE.C5]] },
+    { bass: NOTE.G3, chord: [NOTE.D4, NOTE.G4, NOTE.B4], melody: [[0.4, NOTE.D5], [1.8, NOTE.B4]] },
+    { bass: NOTE.E3, chord: [NOTE.B3, NOTE.E4, NOTE.G4], melody: [[0.4, NOTE.G5], [1.5, NOTE.E5], [2.3, NOTE.D5]] },
+    { bass: NOTE.A3, chord: [NOTE.E4, NOTE.G4, NOTE.C5], melody: [[0.4, NOTE.C5], [1.8, NOTE.A4]] },
+    { bass: NOTE.D3, chord: [NOTE.A3, NOTE.D4, NOTE.F4], melody: [[0.4, NOTE.A4], [1.4, NOTE.C5], [2.3, NOTE.E5]] },
+    { bass: NOTE.G3, chord: [NOTE.B3, NOTE.D4, NOTE.F4], melody: [[0.4, NOTE.D5], [1.7, NOTE.B4]] },
+    { bass: NOTE.C3, chord: [NOTE.G3, NOTE.C4, NOTE.E4], melody: [[0.4, NOTE.E5], [1.6, NOTE.G5], [2.5, NOTE.E5]] },
+    { bass: NOTE.C3, chord: [NOTE.G3, NOTE.B3, NOTE.D4, NOTE.E4], melody: [[0.6, NOTE.C5]] }
+  ];
+
+  function clearWarmBgmTimers() {
+    clearTimeout(warmBgmTimer);
+    while (warmBgmStepTimers.length) {
+      clearTimeout(warmBgmStepTimers.pop());
+    }
+  }
+
+  function scheduleWarmBgmLoop() {
+    if (!isWarmBgmPlaying) return;
+    clearWarmBgmTimers();
+
+    const barMs = 3400;
+    warmProgression.forEach((bar, barIdx) => {
+      const barStart = barIdx * barMs;
+
+      // Soft bass note
+      warmBgmStepTimers.push(setTimeout(() => {
+        playWarmPianoTone(bar.bass, 0.055, 3.2, false);
+      }, barStart));
+
+      // Gentle rolled chord arpeggio
+      bar.chord.forEach((freq, nIdx) => {
+        warmBgmStepTimers.push(setTimeout(() => {
+          playWarmPianoTone(freq, 0.042, 2.8, false);
+        }, barStart + 120 + nIdx * 170));
+      });
+
+      // Delicate heartfelt upper melody
+      bar.melody.forEach(([secOffset, freq]) => {
+        warmBgmStepTimers.push(setTimeout(() => {
+          playWarmPianoTone(freq, 0.068, 2.1, true);
+        }, barStart + secOffset * 1000));
+      });
+    });
+
+    warmBgmTimer = setTimeout(() => {
+      if (isWarmBgmPlaying) scheduleWarmBgmLoop();
+    }, warmProgression.length * barMs + 200);
+  }
+
+  function startWarmReadingBgm() {
+    const ctxAudio = ensureAudioCtx();
+    if (!ctxAudio || isWarmBgmPlaying) return;
+    isWarmBgmPlaying = true;
+    scheduleWarmBgmLoop();
   }
 
   // ===========================
@@ -298,7 +469,6 @@
     if (isLit) return;
     isLit = true;
 
-    // Direct user tap unlocks Web Audio reliably on iOS / Android / IG!
     startHbdMusic();
 
     lightSwitchBtn.classList.add('is-lit');
@@ -329,7 +499,7 @@
   function handleCandleBlow(candleEl) {
     if (candleEl.classList.contains('is-blown')) return;
 
-    if (!isHbdPlaying) {
+    if (!isHbdPlaying && !isOpened) {
       startHbdMusic();
     }
 
@@ -376,6 +546,12 @@
     if (isTransitioning || isOpened) return;
     isTransitioning = true;
 
+    // 1. Stop HBD music box immediately
+    stopHbdMusic();
+
+    // 2. Play paper open + magical harp chime SFX
+    playEnvelopeOpenSfx();
+
     const rect = envelopeBtn.getBoundingClientRect();
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
@@ -395,6 +571,9 @@
       isOpened = true;
       isTransitioning = false;
       launchCelebrationShow();
+
+      // 3. Start tender, warm piano BGM for reading the card
+      startWarmReadingBgm();
     }, 920);
   });
 
