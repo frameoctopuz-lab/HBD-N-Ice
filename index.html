@@ -4,20 +4,20 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#FFF5F7" />
-  <title>💌 ถึงหนูไอซ์ — Happy 26th Birthday</title>
-  <meta name="description" content="มีจดหมายลับส่งตรงมาถึงคนอายุ 26... กดเปิดซองดูสิ 🎂✨" />
+  <title>🎂 ถึงหนูไอซ์ — Happy 26th Birthday</title>
+  <meta name="description" content="มีเค้กกับจดหมายลับส่งตรงมาถึงคนอายุ 26... กดเปิดดูสิ 🎂💌" />
 
   <!-- Open Graph for Instagram DM & Social Link Preview -->
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://frameoctopuz-lab.github.io/HBD-N-Ice/" />
-  <meta property="og:title" content="💌 มีจดหมายวันเกิดถึงหนูไอซ์ ✨" />
-  <meta property="og:description" content="สุขสันต์วันเกิดครบ 26 ปีนะหนู กดเปิดซองดูสิ 🎂🎀" />
+  <meta property="og:title" content="💌 มีเค้กกับจดหมายวันเกิดถึงหนูไอซ์ ✨" />
+  <meta property="og:description" content="สุขสันต์วันเกิดครบ 26 ปีนะหนู มาเป่าเทียนแล้วเปิดซองดูสิ 🎂🎀" />
   <meta property="og:image" content="https://frameoctopuz-lab.github.io/HBD-N-Ice/og-preview.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="💌 มีจดหมายวันเกิดถึงหนูไอซ์ ✨" />
-  <meta name="twitter:description" content="สุขสันต์วันเกิดครบ 26 ปีนะหนู กดเปิดซองดูสิ 🎂🎀" />
+  <meta name="twitter:title" content="💌 มีเค้กกับจดหมายวันเกิดถึงหนูไอซ์ ✨" />
+  <meta name="twitter:description" content="สุขสันต์วันเกิดครบ 26 ปีนะหนู มาเป่าเทียนแล้วเปิดซองดูสิ 🎂🎀" />
   <meta name="twitter:image" content="https://frameoctopuz-lab.github.io/HBD-N-Ice/og-preview.jpg" />
 
   <!-- Cute & Warm Thai Google Fonts -->
@@ -25,7 +25,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Mali:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet" />
 
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎀</text></svg>" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎂</text></svg>" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -41,9 +41,78 @@
   <canvas id="fx-canvas" aria-hidden="true"></canvas>
 
   <main class="stage">
-    <!-- STAGE 1: Sealed Envelope -->
-    <section id="envelope-stage" class="envelope-stage" aria-label="ซองจดหมายวันเกิด">
+    <!-- STAGE 1: Birthday Cake (Blow Candles + HBD Music Box) -->
+    <section id="cake-stage" class="cake-stage" aria-label="เป่าเค้กวันเกิด">
       <div class="top-pill">✨ 26th Birthday Special ✨</div>
+      <h1 class="intro-title">สุขสันต์วันเกิดนะ หนูไอซ์ 🎀</h1>
+      <p class="intro-subtitle" id="cake-subtitle">อธิษฐานในใจ แล้วแตะที่เค้กเพื่อเป่าเทียนนะ 🕯️</p>
+
+      <button
+        id="cake-btn"
+        class="cake-wrapper"
+        type="button"
+        aria-label="แตะที่เค้กเพื่อเป่าเทียนวันเกิด"
+      >
+        <div class="cake-scene" id="cake-scene">
+          <!-- Candles -->
+          <div class="candles">
+            <div class="candle">
+              <div class="flame"></div>
+              <div class="smoke"></div>
+            </div>
+            <div class="candle candle-tall">
+              <div class="flame"></div>
+              <div class="smoke"></div>
+            </div>
+            <div class="candle">
+              <div class="flame"></div>
+              <div class="smoke"></div>
+            </div>
+          </div>
+
+          <!-- Top Tier -->
+          <div class="cake-tier tier-top">
+            <div class="icing-drips">
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div class="cake-number">26</div>
+          </div>
+
+          <!-- Bottom Tier -->
+          <div class="cake-tier tier-bottom">
+            <div class="icing-drips bottom-drips">
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div class="cake-pearls">
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+
+          <!-- Plate -->
+          <div class="cake-plate"></div>
+        </div>
+      </button>
+
+      <div class="cake-controls" id="cake-controls">
+        <button id="hbd-music-btn" class="btn-soft-pill" type="button">
+          🎵 เปิดเพลง HBD คลอก่อนเป่า
+        </button>
+        <div class="tap-hint" id="cake-hint">
+          <span class="hint-dot"></span>
+          แตะที่เค้กเพื่อเป่าเทียน 🎂
+        </div>
+      </div>
+
+      <div class="cake-next hidden" id="cake-next">
+        <button id="to-envelope-btn" class="btn-primary next-btn" type="button">
+          💌 มีจดหมายให้หนูด้วย เปิดดูสิ
+        </button>
+      </div>
+    </section>
+
+    <!-- STAGE 2: Sealed Envelope -->
+    <section id="envelope-stage" class="envelope-stage hidden" aria-label="ซองจดหมายวันเกิด" aria-hidden="true">
+      <div class="top-pill">💌 Secret Birthday Letter 💌</div>
       <h1 class="intro-title">ถึง หนูไอซ์ 🎀</h1>
       <p class="intro-subtitle">มีจดหมายลับส่งตรงมาถึงคนอายุ 26...</p>
 
@@ -81,7 +150,7 @@
       </div>
     </section>
 
-    <!-- STAGE 2: Opened Birthday Letter -->
+    <!-- STAGE 3: Opened Birthday Letter + LYKN YouTube Player -->
     <section id="letter-stage" class="letter-stage hidden" aria-label="การ์ดอวยพรวันเกิด" aria-hidden="true">
       <article class="letter-card" id="letter-card">
         <div class="card-ribbon" aria-hidden="true">🎀</div>
@@ -126,17 +195,27 @@
           </p>
         </div>
 
-        <!-- Subtle LYKN Mini Track Easter Egg -->
-        <button id="lykn-egg-btn" class="lykn-track" type="button" aria-label="แตะดูเพลงแนะนำ">
-          <div class="track-disc" aria-hidden="true">🎵</div>
-          <div class="track-info">
-            <span class="track-label">BIRTHDAY BGM · TAP ME</span>
-            <span class="track-title" id="track-title">LYKYOU — LYKN</span>
+        <!-- LYKN YouTube Mini Player -->
+        <div class="yt-box">
+          <div class="yt-header">
+            <span class="yt-badge">🎵 NOW PLAYING · LYKN</span>
+            <span class="yt-hint">กดเปลี่ยนเพลงได้นะ</span>
           </div>
-          <div class="track-eq" aria-hidden="true">
-            <span></span><span></span><span></span>
+          <div class="yt-frame-wrap">
+            <iframe
+              id="yt-player"
+              title="LYKN Birthday Song"
+              src=""
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen
+            ></iframe>
           </div>
-        </button>
+          <div class="yt-tracks" role="tablist" aria-label="เลือกเพลง LYKN">
+            <button class="yt-pill is-active" type="button" data-track="0">LYKYOU</button>
+            <button class="yt-pill" type="button" data-track="1">แอบรักไม่ทำให้ใครตาย</button>
+            <button class="yt-pill" type="button" data-track="2">หยอกไม่หลอก</button>
+          </div>
+        </div>
 
         <!-- Playful toast area -->
         <div id="playful-toast" class="playful-toast" role="status" aria-live="polite"></div>
@@ -147,7 +226,7 @@
             🎆 จุดพลุให้หนูอีก!
           </button>
           <button id="replay-btn" class="btn-ghost" type="button">
-            💌 พับเก็บไว้เปิดใหม่
+            🎂 กลับไปเป่าเค้กใหม่
           </button>
         </div>
       </article>
