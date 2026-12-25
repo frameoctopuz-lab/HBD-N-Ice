@@ -14,7 +14,6 @@
 
   const letterStage = document.getElementById('letter-stage');
   const fireworkBtn = document.getElementById('firework-btn');
-  const replayBtn = document.getElementById('replay-btn');
   const playfulToast = document.getElementById('playful-toast');
   const ytPlayer = document.getElementById('yt-player');
   const ytPills = document.querySelectorAll('.yt-pill');
@@ -32,21 +31,21 @@
   const playfulMessages = [
     'แอบยิ้มอยู่ล่ะสิ รู้นะ 😏✨',
     '26 แล้วนะ แต่ยังน่ารักเหมือนเดิมเลย 🎀',
-    'ขอให้ปีนี้กดบัตรคอนได้ตลอด ไม่นกสักงาน! 🎫✨',
-    'ขอให้ปีนี้มีแต่เรื่องดีๆ (และของอร่อย) เข้ามาเยอะๆ 🍰',
-    'วันนี้เป็นวันของหนู เต็มที่เลย! 🎉💖',
-    'Happy 26th Birthday นะหนูไอซ์ 🎂✨'
+    'ขอให้ปีนี้กดบัตรคอนได้ตลอดเลย! 🎫✨',
+    'ขอให้ปีนี้มีแต่เรื่องดีๆ เข้ามาเยอะๆ 🍰',
+    'วันนี้เป็นวันของหนู ยิ้มเยอะๆเลย! 🎉💖',
+    'Happy 26th Birthday น้าาา 🎂✨'
   ];
 
   // Verified official RISER MUSIC YouTube video IDs
   const lyknTracks = [
     {
       id: 'kWm-prKFnok',
-      toast: 'เพลงนี้ความหมายดีนะ… ชอบเหมือนกันปะ 🤫💗'
+      toast: 'เพลงนี้ความหมายดีนะ… 🤫💗'
     },
     {
       id: 'ZlStESuBMhE',
-      toast: 'เพลงนี้เพราะดีนะ ไม่ได้บอกใบ้อะไรเลยจริงๆ 😜✨'
+      toast: 'เพลงนี้เพราะดีนะ 😜✨'
     },
     {
       id: 'b0V35uxCnmY',
@@ -464,31 +463,6 @@
     e.stopPropagation();
     launchCelebrationShow();
     showPlayfulToast();
-  });
-
-  replayBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    if (isTransitioning) return;
-
-    stopYouTubeTrack();
-    stopHbdMusic();
-
-    isOpened = false;
-    isBlown = false;
-    playfulToast.classList.remove('show');
-
-    letterStage.classList.add('hidden');
-    letterStage.setAttribute('aria-hidden', 'true');
-    envelope.classList.remove('is-open');
-    envelopeStage.classList.add('hidden');
-    envelopeStage.setAttribute('aria-hidden', 'true');
-
-    cakeScene.classList.remove('is-blown');
-    cakeSubtitle.textContent = 'อธิษฐานในใจ แล้วแตะที่เค้กเพื่อเป่าเทียนนะ 🕯️';
-    cakeControls.classList.remove('hidden');
-    cakeNext.classList.add('hidden');
-    cakeStage.classList.remove('hidden');
-    startHbdMusic();
   });
 
   // Tap anywhere after opening to pop a mini pastel firework
