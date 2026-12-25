@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFF5F7" />
+  <title>💌 ถึงหนูไอซ์ — Happy 26th Birthday</title>
+  <meta name="description" content="มีจดหมายลับส่งตรงมาถึงคนอายุ 26... กดเปิดซองดูสิ 🎂✨" />
+
+  <!-- Open Graph for Instagram DM & Social Link Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://frameoctopuz-lab.github.io/HBD-N-Ice/" />
+  <meta property="og:title" content="💌 มีจดหมายวันเกิดถึงหนูไอซ์ ✨" />
+  <meta property="og:description" content="สุขสันต์วันเกิดครบ 26 ปีนะหนู กดเปิดซองดูสิ 🎂🎀" />
+  <meta property="og:image" content="https://frameoctopuz-lab.github.io/HBD-N-Ice/og-preview.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="💌 มีจดหมายวันเกิดถึงหนูไอซ์ ✨" />
+  <meta name="twitter:description" content="สุขสันต์วันเกิดครบ 26 ปีนะหนู กดเปิดซองดูสิ 🎂🎀" />
+  <meta name="twitter:image" content="https://frameoctopuz-lab.github.io/HBD-N-Ice/og-preview.jpg" />
+
+  <!-- Cute & Warm Thai Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Mali:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎀</text></svg>" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Ambient floating pastel bokeh & hearts -->
+  <div class="ambient-bg" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+    <div id="floating-layer" class="floating-layer"></div>
+  </div>
+
+  <!-- Fireworks & Confetti Canvas -->
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+  <main class="stage">
+    <!-- STAGE 1: Sealed Envelope -->
+    <section id="envelope-stage" class="envelope-stage" aria-label="ซองจดหมายวันเกิด">
+      <div class="top-pill">✨ 26th Birthday Special ✨</div>
+      <h1 class="intro-title">ถึง หนูไอซ์ 🎀</h1>
+      <p class="intro-subtitle">มีจดหมายลับส่งตรงมาถึงคนอายุ 26...</p>
+
+      <button
+        id="envelope-btn"
+        class="envelope-wrapper"
+        type="button"
+        aria-label="แตะเพื่อเปิดซองจดหมายวันเกิด"
+      >
+        <div class="envelope-shadow"></div>
+        <div class="envelope" id="envelope">
+          <div class="envelope-back"></div>
+
+          <!-- Peek letter inside envelope -->
+          <div class="letter-peek">
+            <div class="peek-line peek-short"></div>
+            <div class="peek-line"></div>
+            <div class="peek-line peek-med"></div>
+          </div>
+
+          <div class="envelope-pocket"></div>
+          <div class="envelope-flap"></div>
+
+          <!-- Wax seal -->
+          <div class="wax-seal" id="wax-seal">
+            <span class="seal-num">26</span>
+            <span class="seal-heart">♥</span>
+          </div>
+        </div>
+      </button>
+
+      <div class="tap-hint" id="tap-hint">
+        <span class="hint-dot"></span>
+        แตะที่ซองเพื่อเปิดอ่าน 💌
+      </div>
+    </section>
+
+    <!-- STAGE 2: Opened Birthday Letter -->
+    <section id="letter-stage" class="letter-stage hidden" aria-label="การ์ดอวยพรวันเกิด" aria-hidden="true">
+      <article class="letter-card" id="letter-card">
+        <div class="card-ribbon" aria-hidden="true">🎀</div>
+
+        <header class="card-header">
+          <p class="script-title">Happy 26th Birthday</p>
+          <h2 class="thai-title">สุขสันต์วันเกิดนะ หนู 🎂</h2>
+          <div class="age-badge">
+            <span>✨ Level 26 Unlocked ✨</span>
+          </div>
+        </header>
+
+        <div class="divider" aria-hidden="true">
+          <span></span><i>♥</i><span></span>
+        </div>
+
+        <div class="letter-body">
+          <p class="greeting">ถึง หนูไอซ์,</p>
+
+          <p>
+            เผลอแป๊บเดียวก็ <strong>26 ขวบ</strong> แล้วนะ
+            <span class="cheeky">(ยังเด็กอยู่แหละ… มั้ง 😜)</span>
+          </p>
+
+          <p>
+            ปีนี้ขอให้หนูเป็นคนอายุ 26 ที่มีความสุขที่สุดในโลก
+            ยิ้มเยอะๆ กินของอร่อยให้ครบทุกอย่างที่อยากกิน
+            ไม่ต้องปวดหัวกับเรื่องอะไรทั้งนั้น ใครทำหนูหงุดหงิดก็ปล่อยผ่านไปเลย
+          </p>
+
+          <p>
+            ขอบคุณที่เกิดมาเป็นความสดใสเล็กๆ
+            <span class="soft-highlight">ที่ทำคนแถวนี้ยิ้มได้ทุกที</span>
+            ขอให้ทุกวันของหนูใจดีกับหนู เหมือนที่หนูน่ารักกับคนรอบข้างเสมอนะ
+          </p>
+
+          <p class="closing">
+            ดูแลตัวเองดีๆ ด้วยล่ะ อย่านอนดึกนัก<br />
+            โตขึ้นอีกปีแล้วก็ยังน่ารักเหมือนเดิม…<br />
+            หรืออาจจะน่ารักกว่าเดิมอีกนิดก็ได้ 🤫✨
+          </p>
+        </div>
+
+        <!-- Playful toast area -->
+        <div id="playful-toast" class="playful-toast" role="status" aria-live="polite"></div>
+
+        <!-- Interactive buttons -->
+        <div class="card-actions">
+          <button id="firework-btn" class="btn-primary" type="button">
+            🎆 จุดพลุให้หนูอีก!
+          </button>
+          <button id="replay-btn" class="btn-ghost" type="button">
+            💌 พับเก็บไว้เปิดใหม่
+          </button>
+        </div>
+      </article>
+
+      <p class="footer-note">แตะตรงไหนก็ได้บนหน้าจอเพื่อจุดพลุ ✨</p>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
