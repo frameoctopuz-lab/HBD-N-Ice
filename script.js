@@ -5,6 +5,8 @@
   const letterStage = document.getElementById('letter-stage');
   const fireworkBtn = document.getElementById('firework-btn');
   const replayBtn = document.getElementById('replay-btn');
+  const lyknEggBtn = document.getElementById('lykn-egg-btn');
+  const trackTitle = document.getElementById('track-title');
   const playfulToast = document.getElementById('playful-toast');
   const floatingLayer = document.getElementById('floating-layer');
   const canvas = document.getElementById('fx-canvas');
@@ -13,15 +15,35 @@
   let isOpened = false;
   let isTransitioning = false;
   let toastIndex = 0;
+  let trackIndex = 0;
   let toastTimer = null;
 
   const playfulMessages = [
     'แอบยิ้มอยู่ล่ะสิ รู้นะ 😏✨',
-    '26 แล้วนะ แต่ยังน่ารักเหมือนเดิมเลย 🎀',
-    'ขอให้ปีนี้มีแต่เรื่องดีๆ (และของอร่อย) เข้ามาเยอะๆ 🍰',
-    'วันนี้เป็นวันของหนู เต็มที่เลย! 🎉💖',
-    'กดจุดพลุเก่งจัง ชอบล่ะสิ 😜🎆',
+    '26 แล้วนะ แต่ความน่ารักยังโฮ่ง! เหมือนเดิม 🐺🎀',
+    'ขอให้ปีนี้กดบัตรคอน LYKN ติดขอบเวทีทุกงาน! 🎫✨',
+    'LYKYOU นะ… หมายถึงขอให้มีความสุขในฐานะชาว LYKYOU ไง 😜💗',
+    'ขอให้ปีนี้ชีวิตฉ่ำๆ มีแต่ของอร่อยเข้ามาเยอะๆ 🍰💖',
     'Happy 26th Birthday นะหนูไอซ์ 🎂✨'
+  ];
+
+  const lyknTracks = [
+    {
+      title: 'LYKYOU — LYKN 🎵',
+      toast: 'ชื่อแฟนด้อมแปลว่าอะไรน้า… Like You รึเปล่านะ 🤫💗'
+    },
+    {
+      title: 'แอบรักไม่ทำให้ใครตาย — LYKN 🎵',
+      toast: 'เพลงนี้เพราะดีนะ ไม่ได้บอกใบ้อะไรเลยจริงๆ 😜🐺'
+    },
+    {
+      title: 'ฉ่ำ (CHARM) — LYKN 🎵',
+      toast: 'ขอให้ปีนี้ของหนูฉ่ำไปด้วยเรื่องดีๆ ทุกวันเลยนะ ✨'
+    },
+    {
+      title: 'หยอกไม่หลอก — LYKN 🎵',
+      toast: 'หยอกเฉยๆ นะ แต่ที่อวยพรอะตั้งใจจริง 💖'
+    }
   ];
 
   // ===========================
@@ -179,15 +201,19 @@
   // ===========================
   // Interactions
   // ===========================
-  function showPlayfulToast() {
-    const msg = playfulMessages[toastIndex % playfulMessages.length];
-    toastIndex += 1;
+  function showToastMessage(msg) {
     playfulToast.textContent = msg;
     playfulToast.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       playfulToast.classList.remove('show');
-    }, 3400);
+    }, 3800);
+  }
+
+  function showPlayfulToast() {
+    const msg = playfulMessages[toastIndex % playfulMessages.length];
+    toastIndex += 1;
+    showToastMessage(msg);
   }
 
   envelopeBtn.addEventListener('click', (e) => {
@@ -221,6 +247,18 @@
     launchCelebrationShow();
     showPlayfulToast();
   });
+
+  if (lyknEggBtn) {
+    lyknEggBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const item = lyknTracks[trackIndex % lyknTracks.length];
+      trackIndex += 1;
+      trackTitle.textContent = item.title;
+      showToastMessage(item.toast);
+      const rect = lyknEggBtn.getBoundingClientRect();
+      createBurst(rect.left + rect.width / 2, rect.top, 30, 0.9);
+    });
+  }
 
   replayBtn.addEventListener('click', (e) => {
     e.stopPropagation();
