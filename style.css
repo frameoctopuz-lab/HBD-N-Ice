@@ -577,6 +577,119 @@ body {
   color: #5a3c46;
 }
 
+/* LYKN Mini Track Easter Egg */
+.lykn-track {
+  margin-top: 16px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  border: 1px solid #f6cedb;
+  background: linear-gradient(135deg, #fff6f9 0%, #fff9f4 100%);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  touch-action: manipulation;
+}
+
+.lykn-track:hover {
+  border-color: var(--pink-mid);
+  box-shadow: 0 6px 16px rgba(226, 109, 147, 0.12);
+}
+
+.lykn-track:active {
+  transform: scale(0.98);
+}
+
+.track-disc {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #fbd3df 0%, #f4a7be 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  box-shadow: 0 4px 10px rgba(226, 109, 147, 0.2);
+  animation: spinSlow 9s linear infinite;
+}
+
+@keyframes spinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.track-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.track-label {
+  font-family: 'Prompt', sans-serif;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--pink-deep);
+}
+
+.track-title {
+  font-family: 'Mali', cursive;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.track-eq {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 16px;
+  padding-right: 2px;
+}
+
+.track-eq span {
+  width: 3px;
+  border-radius: 99px;
+  background: var(--pink-deep);
+  animation: eqBounce 0.9s ease-in-out infinite alternate;
+}
+
+.track-eq span:nth-child(1) {
+  height: 8px;
+  animation-delay: 0s;
+}
+
+.track-eq span:nth-child(2) {
+  height: 15px;
+  animation-delay: 0.25s;
+}
+
+.track-eq span:nth-child(3) {
+  height: 10px;
+  animation-delay: 0.5s;
+}
+
+@keyframes eqBounce {
+  from {
+    transform: scaleY(0.4);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
 /* Playful Toast */
 .playful-toast {
   min-height: 24px;
