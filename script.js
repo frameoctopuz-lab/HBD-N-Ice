@@ -21,6 +21,7 @@
   const envelope = document.getElementById('envelope');
 
   const letterStage = document.getElementById('letter-stage');
+  const cardMascotLykyou = document.getElementById('card-mascot-lykyou');
   const saveCardBtn = document.getElementById('save-card-btn');
   const saveCardLabel = document.getElementById('save-card-label');
   const saveModal = document.getElementById('save-modal');
@@ -892,7 +893,7 @@
           if (themeColorMeta) themeColorMeta.setAttribute('content', '#FAF6F1');
           cakeTitle.classList.remove('is-invisible');
           cakeSubtitle.innerHTML =
-            '<span class="phrase">ขอให้คำอธิษฐาน</span><wbr><span class="phrase">เป็นจริงทุกข้อเลย ✨</span>';
+            '<span class="phrase">ขอให้คำอธิษฐานของหนู</span><wbr><span class="phrase">เป็นจริงทุกข้อเลย ✨</span>';
           cakeSubtitle.classList.remove('is-invisible');
           launchCelebrationShow();
 
@@ -997,9 +998,10 @@
     c.closePath();
   }
 
-  function drawCanvasMiniCake(c, cx, topY) {
+  function drawCanvasMiniCake(c, cx, topY, scale = 1) {
     c.save();
     c.translate(cx, topY);
+    if (scale !== 1) c.scale(scale, scale);
 
     // Warm candlelight glow
     [-16, 16].forEach((fx) => {
@@ -1030,18 +1032,18 @@
 
     // Candles
     drawRoundedRectPath(c, -21, 20, 10, 26, 5);
-    c.fillStyle = '#D59E88';
+    c.fillStyle = '#CC8A72';
     c.fill();
 
     drawRoundedRectPath(c, 11, 20, 10, 26, 5);
-    c.fillStyle = '#C98882';
+    c.fillStyle = '#BE7470';
     c.fill();
 
     // Top tier
     drawRoundedRectPath(c, -52, 44, 104, 38, 14);
-    c.fillStyle = '#F2E0D2';
+    c.fillStyle = '#E8C9B5';
     c.fill();
-    c.strokeStyle = '#FFFDF9';
+    c.strokeStyle = '#D8B39C';
     c.lineWidth = 3;
     c.stroke();
 
@@ -1057,19 +1059,19 @@
 
     // Bottom tier
     drawRoundedRectPath(c, -76, 80, 152, 44, 16);
-    c.fillStyle = '#FAF0E6';
+    c.fillStyle = '#F2DEC9';
     c.fill();
-    c.strokeStyle = '#FFFDF9';
+    c.strokeStyle = '#DEC0AA';
     c.lineWidth = 3;
     c.stroke();
 
     // Bottom icing drips
     drawRoundedRectPath(c, -76, 80, 152, 13, 10);
-    c.fillStyle = '#EAD4C6';
+    c.fillStyle = '#DFBEB0';
     c.fill();
     [-58, -35, -12, 12, 35, 58].forEach((dx, i) => {
       drawRoundedRectPath(c, dx - 8, 86, 16, i % 2 === 0 ? 14 : 19, 8);
-      c.fillStyle = '#EAD4C6';
+      c.fillStyle = '#DFBEB0';
       c.fill();
     });
 
@@ -1083,7 +1085,7 @@
 
     // Plate
     drawRoundedRectPath(c, -94, 123, 188, 14, 7);
-    c.fillStyle = '#E8DDD2';
+    c.fillStyle = '#D9C9BC';
     c.fill();
     drawRoundedRectPath(c, -86, 123, 172, 6, 3);
     c.fillStyle = '#FFFFFF';
@@ -1092,9 +1094,24 @@
     c.restore();
   }
 
-  function renderCardDataUrl() {
+  function drawRotatedMascot(c, imgEl, cx, cy, targetW, angleDeg) {
+    if (!imgEl || !imgEl.complete || !imgEl.naturalWidth) return;
+    const ratio = imgEl.naturalHeight / imgEl.naturalWidth;
+    const drawW = targetW;
+    const drawH = targetW * ratio;
+    c.save();
+    c.translate(cx, cy);
+    c.rotate((angleDeg * Math.PI) / 180);
+    c.shadowColor = 'rgba(128, 96, 84, 0.2)';
+    c.shadowBlur = 18;
+    c.shadowOffsetY = 8;
+    c.drawImage(imgEl, -drawW / 2, -drawH / 2, drawW, drawH);
+    c.restore();
+  }
+
+  function renderCardDataUrl(includeMascots = true) {
     const W = 1080;
-    const H = 1720;
+    const H = 1520;
     const out = document.createElement('canvas');
     out.width = W;
     out.height = H;
@@ -1112,7 +1129,7 @@
     [
       { x: 140, y: 180, r: 290, color: 'rgba(240, 223, 209, 0.6)' },
       { x: 960, y: H - 180, r: 300, color: 'rgba(238, 218, 213, 0.58)' },
-      { x: 930, y: 540, r: 220, color: 'rgba(243, 230, 214, 0.52)' }
+      { x: 930, y: 500, r: 220, color: 'rgba(243, 230, 214, 0.52)' }
     ].forEach((orb) => {
       const g = c.createRadialGradient(orb.x, orb.y, 10, orb.x, orb.y, orb.r);
       g.addColorStop(0, orb.color);
@@ -1176,36 +1193,15 @@
     c.lineWidth = 2;
     c.stroke();
 
-    // 3. Date Pill Badge (✦ 28 ธ.ค. ✦)
-    const pillW = 228;
-    const pillH = 54;
-    const pillX = (W - pillW) / 2;
-    const pillY = cardY + 56;
-    drawRoundedRectPath(c, pillX, pillY, pillW, pillH, 27);
-    c.fillStyle = 'rgba(246, 236, 226, 0.78)';
-    c.fill();
-    c.strokeStyle = 'rgba(207, 163, 107, 0.42)';
-    c.lineWidth = 2;
-    c.stroke();
-
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    c.font = '700 26px "Mali", sans-serif';
-    c.fillStyle = '#B86F6D';
-    c.fillText('✦  28 ธ.ค.  ✦', W / 2, pillY + pillH / 2 + 1);
-
-    // 4. Mini Café Cake Illustration
-    drawCanvasMiniCake(c, W / 2, pillY + 68);
-
-    // 5. Script Title
+    // 3. Script Title
     c.textAlign = 'center';
     c.textBaseline = 'alphabetic';
-    c.font = '700 68px "Dancing Script", cursive';
+    c.font = '700 70px "Dancing Script", cursive';
     c.fillStyle = '#B86F6D';
-    c.fillText('Happy 26th Birthday', W / 2, pillY + 278);
+    c.fillText('Happy 26th Birthday', W / 2, cardY + 126);
 
-    // 6. Golden Divider
-    const divY = pillY + 314;
+    // 4. Golden Divider
+    const divY = cardY + 168;
     const leftGrad = c.createLinearGradient(cardX + 90, divY, W / 2 - 28, divY);
     leftGrad.addColorStop(0, 'rgba(226, 212, 200, 0)');
     leftGrad.addColorStop(1, '#E2D4C8');
@@ -1229,9 +1225,9 @@
     c.font = '24px serif';
     c.fillText('✦', W / 2, divY + 8);
 
-    // 7. Letter Body (Balanced handcrafted Thai lines - zero broken words!)
+    // 5. Letter Body (Balanced handcrafted Thai lines - zero broken words!)
     const leftX = cardX + 78;
-    let y = divY + 70;
+    let y = divY + 72;
     const lineH = 54;
     c.textAlign = 'left';
 
@@ -1285,9 +1281,9 @@
       c.fillText(line, leftX, y);
       y += lineH;
     });
-    y += 18;
+    y += 20;
 
-    // 8. Closing Highlight Box
+    // 6. Closing Highlight Box
     const boxX = cardX + 64;
     const boxW = cardW - 128;
     const boxH = 198;
@@ -1310,21 +1306,44 @@
     c.fillText('พักผ่อนเยอะๆ 🌙', boxX + 36, y + 108);
     c.fillText('แล้วก็ขอให้น่ารักแบบนี้ไปตลอดเลย 🫶🏻', boxX + 36, y + 158);
 
-    // 9. Footer Keepsake Stamp
-    const footerY = cardY + cardH - 60;
+    // 7. Footer Keepsake Stamp ([Mini-Cake] 28 DEC 2026 [Small LYKYOU])
+    const footerY = cardY + cardH - 62;
     c.strokeStyle = 'rgba(226, 212, 200, 0.58)';
     c.lineWidth = 2;
     c.beginPath();
-    c.moveTo(cardX + 78, footerY - 38);
-    c.lineTo(cardX + cardW - 78, footerY - 38);
+    c.moveTo(cardX + 78, footerY - 40);
+    c.lineTo(cardX + cardW - 78, footerY - 40);
     c.stroke();
 
-    c.textAlign = 'center';
-    c.font = '500 22px "Prompt", sans-serif';
-    c.fillStyle = '#9B8B84';
-    c.fillText('28 DEC 2026', W / 2, footerY);
+    const footerText = '28 DEC 2026';
+    c.font = '500 24px "Prompt", sans-serif';
+    const textW = c.measureText(footerText).width;
+    const cakeScale = 0.4;
+    const cakeW = 188 * cakeScale;
+    const gap = 18;
+    const hasLykyou = includeMascots && cardMascotLykyou && cardMascotLykyou.complete && cardMascotLykyou.naturalWidth > 0;
+    const lykyouW = hasLykyou ? 54 : 0;
+    const totalW = cakeW + gap + textW + (hasLykyou ? gap + lykyouW : 0);
+    const startX = (W - totalW) / 2;
 
-    return out.toDataURL('image/png');
+    drawCanvasMiniCake(c, startX + cakeW / 2, footerY - 30, cakeScale);
+
+    c.textAlign = 'left';
+    c.textBaseline = 'middle';
+    c.fillStyle = '#9B8B84';
+    c.fillText(footerText, startX + cakeW + gap, footerY + 2);
+
+    if (hasLykyou) {
+      drawRotatedMascot(c, cardMascotLykyou, startX + cakeW + gap + textW + gap + lykyouW / 2, footerY - 2, lykyouW, 15);
+    }
+
+    try {
+      return out.toDataURL('image/png');
+    } catch (_) {
+      // Fallback if opened locally via file:// where local images taint canvas
+      if (includeMascots) return renderCardDataUrl(false);
+      throw _;
+    }
   }
 
   function dataUrlToFile(dataUrl, fileName) {

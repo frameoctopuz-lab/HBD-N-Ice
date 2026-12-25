@@ -1487,35 +1487,7 @@ body.is-dark .ambient-bg {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  margin-bottom: 10px;
-}
-
-.card-date-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 14px;
-  margin-bottom: 6px;
-  border-radius: 999px;
-  background: rgba(246, 236, 226, 0.72);
-  border: 1px solid rgba(207, 163, 107, 0.34);
-  font-family: 'Mali', cursive;
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: var(--accent-deep);
-  letter-spacing: 0.04em;
-}
-
-.card-date-badge span {
-  font-size: 0.68rem;
-  color: var(--gold);
-}
-
-.card-mini-cake {
-  width: 68px;
-  height: 50px;
-  margin: 2px 0 2px;
-  filter: drop-shadow(0 4px 8px rgba(155, 118, 96, 0.14));
+  margin-bottom: 12px;
 }
 
 .script-title {
@@ -1600,16 +1572,31 @@ body.is-dark .ambient-bg {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  font-size: 0.7rem;
+  gap: 10px;
+  font-size: 0.76rem;
   font-weight: 500;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.15em;
   color: var(--ink-muted);
 }
 
-.card-footer-mark i {
-  font-style: normal;
-  color: var(--gold);
+.footer-mini-cake {
+  width: 44px;
+  height: 32px;
+  flex-shrink: 0;
+  margin-top: -2px;
+  filter: drop-shadow(0 2px 5px rgba(155, 118, 96, 0.2));
+}
+
+.footer-lykyou {
+  width: 30px;
+  height: auto;
+  flex-shrink: 0;
+  margin-top: -2px;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  transform: rotate(15deg);
+  filter: drop-shadow(0 2px 5px rgba(128, 96, 84, 0.16));
 }
 
 .letter-actions {
