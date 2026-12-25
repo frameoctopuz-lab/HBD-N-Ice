@@ -1,5 +1,6 @@
 (() => {
   // Stage elements
+  const soundStage = document.getElementById('sound-stage');
   const switchStage = document.getElementById('switch-stage');
   const lightSwitchBtn = document.getElementById('light-switch-btn');
   const lightVeil = document.getElementById('light-veil');
@@ -791,6 +792,21 @@
   }
 
   requestAnimationFrame(tick);
+
+  // ===========================
+  // Pre-Stage: Brief Auto-Advancing Sound Reminder (~1.8s) -> Bright Room with 3 Ceiling Lamps
+  // ===========================
+  if (soundStage) {
+    setTimeout(() => {
+      soundStage.classList.add('fade-out');
+      setTimeout(() => {
+        soundStage.classList.add('hidden');
+        soundStage.setAttribute('aria-hidden', 'true');
+        switchStage.classList.remove('hidden');
+        switchStage.setAttribute('aria-hidden', 'false');
+      }, 420);
+    }, 1800);
+  }
 
   // ===========================
   // Stage 0 -> 1A: Flip Wall Switch OFF -> Pitch Black -> Glowing Cake Walks Closer with Music
