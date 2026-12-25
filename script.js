@@ -1,10 +1,11 @@
 (() => {
   // Stage elements
   const cakeStage = document.getElementById('cake-stage');
-  const cakeBtn = document.getElementById('cake-btn');
-  const cakeScene = document.getElementById('cake-scene');
+  const candle2 = document.getElementById('candle-2');
+  const candle6 = document.getElementById('candle-6');
   const cakeSubtitle = document.getElementById('cake-subtitle');
   const cakeControls = document.getElementById('cake-controls');
+  const cakeHintText = document.getElementById('cake-hint-text');
   const cakeNext = document.getElementById('cake-next');
   const toEnvelopeBtn = document.getElementById('to-envelope-btn');
 
@@ -20,18 +21,18 @@
   const canvas = document.getElementById('fx-canvas');
   const ctx = canvas.getContext('2d');
 
-  let isBlown = false;
+  let blownCount = 0;
   let isOpened = false;
   let isTransitioning = false;
   let toastIndex = 0;
   let toastTimer = null;
 
   const playfulMessages = [
-    'แอบยิ้มอยู่ล่ะสิ รู้นะ 😏✨',
-    'โตขึ้นอีกปีแล้ว แต่ยังน่ารักเหมือนเดิมเลย 🎀',
-    'ขอให้ปีนี้กดบัตรคอนได้ตลอดเลย! 🎫✨',
+    'แอบยิ้มอยู่ล่ะสิ รู้นะ 😏',
+    'โตขึ้นอีกปีแล้ว แต่ยังน่ารักเหมือนเดิมเลย 🌷',
+    'ขอให้ปีนี้กดบัตรคอนได้ตลอดเลย! 🎫',
     'ขอให้ปีนี้มีแต่เรื่องดีๆ เข้ามาเยอะๆ 🍰',
-    'วันนี้เป็นวันของหนู ยิ้มเยอะๆ เลย! 🎉💖'
+    'วันนี้เป็นวันของหนู ยิ้มเยอะๆ เลย! 🎉'
   ];
 
   // ===========================
@@ -42,7 +43,6 @@
   let hbdLoopTimer = null;
   const hbdStepTimers = [];
 
-  // Frequencies (Hz) in warm music-box register (C5 - C6)
   const NOTE = {
     G4: 392.0,
     A4: 440.0,
@@ -56,7 +56,6 @@
     C6: 1046.5
   };
 
-  // Classic "Happy Birthday to You" melody [freq, beats]
   const hbdMelody = [
     [NOTE.G4, 0.75], [NOTE.G4, 0.25], [NOTE.A4, 1], [NOTE.G4, 1], [NOTE.C5, 1], [NOTE.B4, 2],
     [NOTE.G4, 0.75], [NOTE.G4, 0.25], [NOTE.A4, 1], [NOTE.G4, 1], [NOTE.D5, 1], [NOTE.C5, 2],
@@ -91,11 +90,11 @@
     overtone.frequency.setValueAtTime(freq * 2, now);
 
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.16, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.15, now + 0.02);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + Math.max(durationSec * 1.45, 0.65));
 
     overtoneGain.gain.setValueAtTime(0.0001, now);
-    overtoneGain.gain.exponentialRampToValueAtTime(0.035, now + 0.015);
+    overtoneGain.gain.exponentialRampToValueAtTime(0.032, now + 0.015);
     overtoneGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
 
     osc.connect(gain);
@@ -150,8 +149,6 @@
     scheduleHbdLoop();
   }
 
-  // Try auto-playing HBD music immediately on load; if mobile browser blocks autoplay,
-  // automatically start on the very first touch/tap anywhere on the screen.
   startHbdMusic();
   const unlockAutoplay = () => {
     if (!isHbdPlaying) {
@@ -166,46 +163,45 @@
   window.addEventListener('touchstart', unlockAutoplay, { passive: true });
 
   // ===========================
-  // Ambient Floating Icons
+  // Ambient Floating Icons (Warm & Subtle)
   // ===========================
-  const ambientSymbols = ['♡', '✦', '❀', '♥', '✧'];
-  const ambientColors = ['#f4a7be', '#e88aa8', '#f2b89b', '#e5a4cb', '#e9b872'];
+  const ambientSymbols = ['✦', '·', '✧', '♡'];
+  const ambientColors = ['#d4a59a', '#cfa36b', '#cbb5a3', '#c88c88'];
 
   function spawnAmbientSymbol() {
     const el = document.createElement('span');
     el.className = 'ambient-float';
     el.textContent = ambientSymbols[Math.floor(Math.random() * ambientSymbols.length)];
     el.style.left = `${Math.random() * 100}%`;
-    el.style.fontSize = `${12 + Math.random() * 14}px`;
+    el.style.fontSize = `${11 + Math.random() * 12}px`;
     el.style.color = ambientColors[Math.floor(Math.random() * ambientColors.length)];
-    el.style.setProperty('--sway', `${(Math.random() - 0.5) * 60}px`);
-    const duration = 9 + Math.random() * 8;
+    el.style.setProperty('--sway', `${(Math.random() - 0.5) * 50}px`);
+    const duration = 10 + Math.random() * 8;
     el.style.animationDuration = `${duration}s`;
     floatingLayer.appendChild(el);
     setTimeout(() => el.remove(), duration * 1000);
   }
 
-  for (let i = 0; i < 8; i++) {
-    setTimeout(spawnAmbientSymbol, i * 600);
+  for (let i = 0; i < 6; i++) {
+    setTimeout(spawnAmbientSymbol, i * 700);
   }
-  setInterval(spawnAmbientSymbol, 1300);
+  setInterval(spawnAmbientSymbol, 1600);
 
   // ===========================
-  // Canvas Fireworks & Hearts
+  // Canvas Fireworks & Sparkles (Warm Champagne / Dusty Rose)
   // ===========================
   let width = 0;
   let height = 0;
   let dpr = Math.min(window.devicePixelRatio || 1, 2);
   const particles = [];
   const palette = [
-    '#ff85a2',
-    '#f4a7be',
-    '#ffd166',
-    '#ffadad',
-    '#ffc6ff',
-    '#ffd6a5',
-    '#e26d93',
-    '#ffffff'
+    '#cfa36b',
+    '#e3c39d',
+    '#d48c84',
+    '#e8b9a8',
+    '#f2dec8',
+    '#b86f6d',
+    '#fffdf9'
   ];
 
   function resizeCanvas() {
@@ -220,23 +216,23 @@
   resizeCanvas();
   window.addEventListener('resize', resizeCanvas);
 
-  function createBurst(x, y, count = 42, power = 1) {
+  function createBurst(x, y, count = 40, power = 1) {
     for (let i = 0; i < count; i++) {
       const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
-      const speed = (2.2 + Math.random() * 5.2) * power;
-      const isHeart = Math.random() < 0.24;
+      const speed = (2.2 + Math.random() * 5.0) * power;
+      const isHeart = Math.random() < 0.14;
       particles.push({
         x,
         y,
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed - 1.2 * power,
-        size: isHeart ? 6 + Math.random() * 5 : 2.5 + Math.random() * 3.8,
+        size: isHeart ? 5.5 + Math.random() * 4.5 : 2.4 + Math.random() * 3.6,
         color: palette[Math.floor(Math.random() * palette.length)],
         alpha: 1,
         decay: 0.012 + Math.random() * 0.012,
         gravity: 0.085,
         drag: 0.972,
-        shape: isHeart ? 'heart' : Math.random() < 0.4 ? 'confetti' : 'circle',
+        shape: isHeart ? 'heart' : Math.random() < 0.45 ? 'confetti' : 'circle',
         rotation: Math.random() * Math.PI * 2,
         vRot: (Math.random() - 0.5) * 0.18
       });
@@ -245,11 +241,11 @@
 
   function launchCelebrationShow() {
     const spots = [
-      { x: width * 0.5, y: height * 0.34, count: 55, power: 1.15, delay: 0 },
-      { x: width * 0.24, y: height * 0.26, count: 40, power: 1.0, delay: 220 },
-      { x: width * 0.76, y: height * 0.28, count: 40, power: 1.0, delay: 420 },
-      { x: width * 0.38, y: height * 0.2, count: 36, power: 0.95, delay: 680 },
-      { x: width * 0.64, y: height * 0.22, count: 44, power: 1.05, delay: 920 }
+      { x: width * 0.5, y: height * 0.34, count: 52, power: 1.15, delay: 0 },
+      { x: width * 0.24, y: height * 0.26, count: 38, power: 1.0, delay: 220 },
+      { x: width * 0.76, y: height * 0.28, count: 38, power: 1.0, delay: 420 },
+      { x: width * 0.38, y: height * 0.2, count: 34, power: 0.95, delay: 680 },
+      { x: width * 0.64, y: height * 0.22, count: 42, power: 1.05, delay: 920 }
     ];
     spots.forEach((s) => {
       setTimeout(() => createBurst(s.x, s.y, s.count, s.power), s.delay);
@@ -326,7 +322,7 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       playfulToast.classList.remove('show');
-    }, 3800);
+    }, 3600);
   }
 
   function showPlayfulToast() {
@@ -336,29 +332,36 @@
   }
 
   // ===========================
-  // Stage 1: Cake Interactions
+  // Stage 1: Blow Number Candles One by One
   // ===========================
-  cakeBtn.addEventListener('click', () => {
-    if (isBlown) return;
-    isBlown = true;
+  function handleCandleBlow(candleEl) {
+    if (candleEl.classList.contains('is-blown')) return;
 
-    // Start HBD music box automatically if not already playing
     if (!isHbdPlaying) {
       startHbdMusic();
     }
 
-    cakeScene.classList.add('is-blown');
-    cakeSubtitle.textContent = 'เย้! ขอให้คำอธิษฐานเป็นจริงทุกข้อนะ ✨';
-    cakeControls.classList.add('hidden');
+    candleEl.classList.add('is-blown');
+    candleEl.disabled = true;
+    blownCount += 1;
 
-    const rect = cakeBtn.getBoundingClientRect();
-    createBurst(rect.left + rect.width / 2, rect.top + 60, 52, 1.1);
-    setTimeout(() => launchCelebrationShow(), 250);
+    const rect = candleEl.getBoundingClientRect();
+    createBurst(rect.left + rect.width / 2, rect.top + 14, 24, 0.78);
 
-    setTimeout(() => {
-      cakeNext.classList.remove('hidden');
-    }, 650);
-  });
+    if (blownCount === 1) {
+      cakeHintText.textContent = 'เหลืออีกเล่มนึงนะ 🕯️';
+    } else if (blownCount >= 2) {
+      cakeSubtitle.textContent = 'เย้! ขอให้คำอธิษฐานเป็นจริงทุกข้อนะ ✨';
+      cakeControls.classList.add('hidden');
+      setTimeout(() => launchCelebrationShow(), 200);
+      setTimeout(() => {
+        cakeNext.classList.remove('hidden');
+      }, 650);
+    }
+  }
+
+  candle2.addEventListener('click', () => handleCandleBlow(candle2));
+  candle6.addEventListener('click', () => handleCandleBlow(candle6));
 
   toEnvelopeBtn.addEventListener('click', () => {
     if (isTransitioning) return;
@@ -386,7 +389,7 @@
     const cy = rect.top + rect.height / 2;
 
     envelope.classList.add('is-open');
-    createBurst(cx, cy, 48, 1.05);
+    createBurst(cx, cy, 44, 1.0);
 
     setTimeout(() => {
       envelopeStage.classList.add('fade-out');
@@ -412,10 +415,10 @@
     showPlayfulToast();
   });
 
-  // Tap anywhere after opening to pop a mini pastel firework
+  // Tap anywhere after opening to pop a mini firework
   document.addEventListener('pointerdown', (e) => {
     if (!isOpened) return;
     if (e.target.closest('button')) return;
-    createBurst(e.clientX, e.clientY, 26, 0.85);
+    createBurst(e.clientX, e.clientY, 24, 0.85);
   });
 })();
