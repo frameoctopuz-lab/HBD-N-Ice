@@ -3,24 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#FFF5F7" />
+  <meta name="theme-color" content="#FAF6F1" />
   <title>🎂 Happy 26th Birthday</title>
-  <meta name="description" content="สุขสันต์วันเกิดครบ 26 ปีน้าาา 🎂🎀" />
+  <meta name="description" content="สุขสันต์วันเกิดครบ 26 ปีน้าาา 🎂" />
 
   <!-- Open Graph for Instagram DM & Social Link Preview -->
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://frameoctopuz-lab.github.io/HBD-N-Ice/" />
-  <meta property="og:title" content="💌 มีเค้กกับการ์ดมาให้หนูนะ ✨" />
-  <meta property="og:description" content="สุขสันต์วันเกิดครบ 26 ปีน้าาา 🎂🎀" />
+  <meta property="og:title" content="💌 มีเค้กกับการ์ดมาให้หนูนะ" />
+  <meta property="og:description" content="สุขสันต์วันเกิดครบ 26 ปีน้าาา 🎂" />
   <meta property="og:image" content="https://frameoctopuz-lab.github.io/HBD-N-Ice/og-preview.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="💌 มีเค้กกับการ์ดมาให้หนูนะ ✨" />
-  <meta name="twitter:description" content="สุขสันต์วันเกิดครบ 26 ปีน้าาา 🎂🎀" />
+  <meta name="twitter:title" content="💌 มีเค้กกับการ์ดมาให้หนูนะ" />
+  <meta name="twitter:description" content="สุขสันต์วันเกิดครบ 26 ปีน้าาา 🎂" />
   <meta name="twitter:image" content="https://frameoctopuz-lab.github.io/HBD-N-Ice/og-preview.jpg" />
 
-  <!-- Cute & Warm Thai Google Fonts -->
+  <!-- Warm Thai Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Mali:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet" />
@@ -29,7 +29,7 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- Ambient floating pastel bokeh & hearts -->
+  <!-- Ambient floating warm bokeh & subtle sparkles -->
   <div class="ambient-bg" aria-hidden="true">
     <span class="orb orb-1"></span>
     <span class="orb orb-2"></span>
@@ -41,44 +41,48 @@
   <canvas id="fx-canvas" aria-hidden="true"></canvas>
 
   <main class="stage">
-    <!-- STAGE 1: Birthday Cake (Blow Candles + HBD Music Box) -->
+    <!-- STAGE 1: Birthday Cake (Interactive 2 & 6 Number Candles + HBD Music Box) -->
     <section id="cake-stage" class="cake-stage" aria-label="เป่าเค้กวันเกิด">
-      <div class="top-pill">✨ Make a Wish ✨</div>
-      <h1 class="intro-title">มาเป่าเค้กกัน 🎀</h1>
-      <p class="intro-subtitle" id="cake-subtitle">หลับตาอธิษฐานในใจก่อนนะ 🕯️</p>
+      <div class="top-pill">Make a Wish</div>
+      <h1 class="intro-title">มาเป่าเค้กกัน 🎂</h1>
+      <p class="intro-subtitle" id="cake-subtitle">หลับตาอธิษฐานในใจก่อนนะ</p>
 
-      <button
-        id="cake-btn"
-        class="cake-wrapper"
-        type="button"
-        aria-label="แตะที่เค้กเพื่อเป่าเทียนวันเกิด"
-      >
+      <div class="cake-wrapper">
         <div class="cake-scene" id="cake-scene">
-          <!-- Candles -->
-          <div class="candles">
-            <div class="candle">
-              <div class="flame"></div>
-              <div class="smoke"></div>
-            </div>
-            <div class="candle candle-tall">
-              <div class="flame"></div>
-              <div class="smoke"></div>
-            </div>
-            <div class="candle">
-              <div class="flame"></div>
-              <div class="smoke"></div>
-            </div>
+          <!-- Interactive Number Candles: 2 and 6 -->
+          <div class="number-candles">
+            <button
+              class="num-candle"
+              id="candle-2"
+              type="button"
+              aria-label="แตะเพื่อเป่าเทียนเลข 2"
+            >
+              <span class="flame" aria-hidden="true"></span>
+              <span class="smoke" aria-hidden="true"></span>
+              <span class="wick" aria-hidden="true"></span>
+              <span class="candle-digit">2</span>
+            </button>
+
+            <button
+              class="num-candle"
+              id="candle-6"
+              type="button"
+              aria-label="แตะเพื่อเป่าเทียนเลข 6"
+            >
+              <span class="flame" aria-hidden="true"></span>
+              <span class="smoke" aria-hidden="true"></span>
+              <span class="wick" aria-hidden="true"></span>
+              <span class="candle-digit">6</span>
+            </button>
           </div>
 
-          <!-- Top Tier -->
+          <!-- Minimalist Café 2-Tier Cake -->
           <div class="cake-tier tier-top">
             <div class="icing-drips">
               <span></span><span></span><span></span><span></span><span></span>
             </div>
-            <div class="cake-number">26</div>
           </div>
 
-          <!-- Bottom Tier -->
           <div class="cake-tier tier-bottom">
             <div class="icing-drips bottom-drips">
               <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
@@ -91,26 +95,26 @@
           <!-- Plate -->
           <div class="cake-plate"></div>
         </div>
-      </button>
+      </div>
 
       <div class="cake-controls" id="cake-controls">
         <div class="tap-hint" id="cake-hint">
           <span class="hint-dot"></span>
-          แตะที่เค้กเพื่อเป่าเทียน 🎂
+          <span id="cake-hint-text">แตะที่เทียนเลข 2 กับ 6 ทีละอันนะ 🕯️</span>
         </div>
       </div>
 
       <div class="cake-next hidden" id="cake-next">
         <button id="to-envelope-btn" class="btn-primary next-btn" type="button">
-          💌 มีการ์ดมาให้หนูด้วย เปิดดูสิ
+          มีการ์ดมาให้หนูด้วย เปิดดูสิ 💌
         </button>
       </div>
     </section>
 
     <!-- STAGE 2: Sealed Envelope -->
     <section id="envelope-stage" class="envelope-stage hidden" aria-label="ซองจดหมายวันเกิด" aria-hidden="true">
-      <h1 class="intro-title">💌 For You 🎀</h1>
-      <p class="intro-subtitle">เปิดอ่านดูสิ มีอะไรอยากบอกนิดหน่อย ✨</p>
+      <h1 class="intro-title">For You ✉️</h1>
+      <p class="intro-subtitle">เปิดอ่านดูสิ มีอะไรอยากบอกนิดหน่อย</p>
 
       <button
         id="envelope-btn"
@@ -135,29 +139,26 @@
           <!-- Wax seal -->
           <div class="wax-seal" id="wax-seal">
             <span class="seal-num">26</span>
-            <span class="seal-heart">♥</span>
           </div>
         </div>
       </button>
 
       <div class="tap-hint" id="tap-hint">
         <span class="hint-dot"></span>
-        แตะที่ซองเพื่อเปิดอ่าน 💌
+        แตะที่ซองเพื่อเปิดอ่าน
       </div>
     </section>
 
     <!-- STAGE 3: Opened Birthday Letter -->
     <section id="letter-stage" class="letter-stage hidden" aria-label="การ์ดอวยพรวันเกิด" aria-hidden="true">
       <article class="letter-card" id="letter-card">
-        <div class="card-ribbon" aria-hidden="true">🎀</div>
-
         <header class="card-header">
           <p class="script-title">Happy 26th Birthday</p>
-          <h2 class="thai-title">สุขสันต์วันเกิดน้าาา 🎂</h2>
+          <h2 class="thai-title">สุขสันต์วันเกิดน้าาา</h2>
         </header>
 
         <div class="divider" aria-hidden="true">
-          <span></span><i>♥</i><span></span>
+          <span></span><i>✦</i><span></span>
         </div>
 
         <div class="letter-body">
@@ -171,7 +172,7 @@
           <p>
             ปีนี้ขอให้หนูมีความสุขที่สุดในโลก
             ยิ้มเยอะๆ กินของอร่อยให้ครบทุกอย่างที่อยากกิน
-            <span class="soft-highlight">กดบัตรคอนได้ทุกงาน</span>
+            กดบัตรคอนได้ทุกงาน
             ไม่ต้องปวดหัวกับเรื่องอะไรทั้งนั้น ใครทำหนูหงุดหงิดก็ปล่อยผ่านไปเลย
           </p>
 
@@ -188,7 +189,7 @@
           <p class="closing">
             ดูแลตัวเองดีๆ ด้วยล่ะ อย่านอนดึกนัก<br />
             โตขึ้นอีกปีแล้วก็ยังน่ารักเหมือนเดิม…<br />
-            หรืออาจจะน่ารักกว่าเดิมอีกนิดก็ได้ 🤫✨
+            หรืออาจจะน่ารักกว่าเดิมอีกนิดก็ได้ 🤫
           </p>
         </div>
 
