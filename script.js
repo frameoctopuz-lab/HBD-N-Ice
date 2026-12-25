@@ -15,8 +15,6 @@
   const letterStage = document.getElementById('letter-stage');
   const fireworkBtn = document.getElementById('firework-btn');
   const playfulToast = document.getElementById('playful-toast');
-  const ytPlayer = document.getElementById('yt-player');
-  const ytPills = document.querySelectorAll('.yt-pill');
 
   const floatingLayer = document.getElementById('floating-layer');
   const canvas = document.getElementById('fx-canvas');
@@ -30,27 +28,10 @@
 
   const playfulMessages = [
     'แอบยิ้มอยู่ล่ะสิ รู้นะ 😏✨',
-    '26 แล้วนะ แต่ยังน่ารักเหมือนเดิมเลย 🎀',
+    'โตขึ้นอีกปีแล้ว แต่ยังน่ารักเหมือนเดิมเลย 🎀',
     'ขอให้ปีนี้กดบัตรคอนได้ตลอดเลย! 🎫✨',
     'ขอให้ปีนี้มีแต่เรื่องดีๆ เข้ามาเยอะๆ 🍰',
-    'วันนี้เป็นวันของหนู ยิ้มเยอะๆเลย! 🎉💖',
-    'Happy 26th Birthday น้าาา 🎂✨'
-  ];
-
-  // Verified official RISER MUSIC YouTube video IDs
-  const lyknTracks = [
-    {
-      id: 'kWm-prKFnok',
-      toast: 'เพลงนี้ความหมายดีนะ… 🤫💗'
-    },
-    {
-      id: 'ZlStESuBMhE',
-      toast: 'เพลงนี้เพราะดีนะ 😜✨'
-    },
-    {
-      id: 'b0V35uxCnmY',
-      toast: 'หยอกเฉยๆ นะ แต่ที่อวยพรอะตั้งใจจริง 💖'
-    }
+    'วันนี้เป็นวันของหนู ยิ้มเยอะๆ เลย! 🎉💖'
   ];
 
   // ===========================
@@ -158,7 +139,7 @@
     if (!ctxAudio || isHbdPlaying) return;
     if (ctxAudio.state === 'suspended') {
       ctxAudio.resume().then(() => {
-        if (!isOpened && !isHbdPlaying && ctxAudio.state === 'running') {
+        if (!isHbdPlaying && ctxAudio.state === 'running') {
           isHbdPlaying = true;
           scheduleHbdLoop();
         }
@@ -169,19 +150,14 @@
     scheduleHbdLoop();
   }
 
-  function stopHbdMusic() {
-    isHbdPlaying = false;
-    clearHbdTimers();
-  }
-
   // Try auto-playing HBD music immediately on load; if mobile browser blocks autoplay,
   // automatically start on the very first touch/tap anywhere on the screen.
   startHbdMusic();
   const unlockAutoplay = () => {
-    if (!isOpened && !isHbdPlaying) {
+    if (!isHbdPlaying) {
       startHbdMusic();
     }
-    if (isHbdPlaying || isOpened) {
+    if (isHbdPlaying) {
       window.removeEventListener('pointerdown', unlockAutoplay);
       window.removeEventListener('touchstart', unlockAutoplay);
     }
@@ -342,22 +318,6 @@
   requestAnimationFrame(tick);
 
   // ===========================
-  // YouTube Player Helpers
-  // ===========================
-  function loadYouTubeTrack(index, autoplay = true) {
-    const track = lyknTracks[index] || lyknTracks[0];
-    const autoParam = autoplay ? 1 : 0;
-    ytPlayer.src = `https://www.youtube.com/embed/${track.id}?autoplay=${autoParam}&playsinline=1&rel=0&modestbranding=1`;
-    ytPills.forEach((pill, i) => {
-      pill.classList.toggle('is-active', i === index);
-    });
-  }
-
-  function stopYouTubeTrack() {
-    ytPlayer.src = '';
-  }
-
-  // ===========================
   // Toast Helpers
   // ===========================
   function showToastMessage(msg) {
@@ -388,7 +348,7 @@
     }
 
     cakeScene.classList.add('is-blown');
-    cakeSubtitle.textContent = 'เย้! 26 ขวบแล้ว ขอให้คำอธิษฐานเป็นจริงทุกข้อนะ ✨';
+    cakeSubtitle.textContent = 'เย้! ขอให้คำอธิษฐานเป็นจริงทุกข้อนะ ✨';
     cakeControls.classList.add('hidden');
 
     const rect = cakeBtn.getBoundingClientRect();
@@ -421,9 +381,6 @@
     if (isTransitioning || isOpened) return;
     isTransitioning = true;
 
-    // Stop HBD music box so LYKN YouTube audio takes over cleanly
-    stopHbdMusic();
-
     const rect = envelopeBtn.getBoundingClientRect();
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
@@ -442,7 +399,6 @@
       letterStage.setAttribute('aria-hidden', 'false');
       isOpened = true;
       isTransitioning = false;
-      loadYouTubeTrack(0, true);
       launchCelebrationShow();
     }, 920);
   });
@@ -450,15 +406,6 @@
   // ===========================
   // Stage 3: Letter Interactions
   // ===========================
-  ytPills.forEach((pill) => {
-    pill.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const idx = Number(pill.dataset.track) || 0;
-      loadYouTubeTrack(idx, true);
-      showToastMessage(lyknTracks[idx].toast);
-    });
-  });
-
   fireworkBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     launchCelebrationShow();
@@ -468,7 +415,7 @@
   // Tap anywhere after opening to pop a mini pastel firework
   document.addEventListener('pointerdown', (e) => {
     if (!isOpened) return;
-    if (e.target.closest('button') || e.target.closest('.yt-box')) return;
+    if (e.target.closest('button')) return;
     createBurst(e.clientX, e.clientY, 26, 0.85);
   });
 })();
