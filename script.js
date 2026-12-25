@@ -1,21 +1,33 @@
 (() => {
+  // Stage elements
+  const cakeStage = document.getElementById('cake-stage');
+  const cakeBtn = document.getElementById('cake-btn');
+  const cakeScene = document.getElementById('cake-scene');
+  const cakeSubtitle = document.getElementById('cake-subtitle');
+  const cakeControls = document.getElementById('cake-controls');
+  const cakeNext = document.getElementById('cake-next');
+  const hbdMusicBtn = document.getElementById('hbd-music-btn');
+  const toEnvelopeBtn = document.getElementById('to-envelope-btn');
+
   const envelopeStage = document.getElementById('envelope-stage');
   const envelopeBtn = document.getElementById('envelope-btn');
   const envelope = document.getElementById('envelope');
+
   const letterStage = document.getElementById('letter-stage');
   const fireworkBtn = document.getElementById('firework-btn');
   const replayBtn = document.getElementById('replay-btn');
-  const lyknEggBtn = document.getElementById('lykn-egg-btn');
-  const trackTitle = document.getElementById('track-title');
   const playfulToast = document.getElementById('playful-toast');
+  const ytPlayer = document.getElementById('yt-player');
+  const ytPills = document.querySelectorAll('.yt-pill');
+
   const floatingLayer = document.getElementById('floating-layer');
   const canvas = document.getElementById('fx-canvas');
   const ctx = canvas.getContext('2d');
 
+  let isBlown = false;
   let isOpened = false;
   let isTransitioning = false;
   let toastIndex = 0;
-  let trackIndex = 0;
   let toastTimer = null;
 
   const playfulMessages = [
@@ -27,20 +39,137 @@
     'Happy 26th Birthday นะหนูไอซ์ 🎂✨'
   ];
 
+  // Verified official RISER MUSIC YouTube video IDs
   const lyknTracks = [
     {
-      title: 'LYKYOU — LYKN',
+      id: 'kWm-prKFnok',
       toast: 'เพลงนี้ความหมายดีนะ… ชอบเหมือนกันปะ 🤫💗'
     },
     {
-      title: 'แอบรักไม่ทำให้ใครตาย — LYKN',
+      id: 'ZlStESuBMhE',
       toast: 'เพลงนี้เพราะดีนะ ไม่ได้บอกใบ้อะไรเลยจริงๆ 😜✨'
     },
     {
-      title: 'หยอกไม่หลอก — LYKN',
+      id: 'b0V35uxCnmY',
       toast: 'หยอกเฉยๆ นะ แต่ที่อวยพรอะตั้งใจจริง 💖'
     }
   ];
+
+  // ===========================
+  // Web Audio API: HBD Music Box
+  // ===========================
+  let audioCtx = null;
+  let isHbdPlaying = false;
+  let hbdLoopTimer = null;
+  const hbdStepTimers = [];
+
+  // Frequencies (Hz) in warm music-box register (C5 - C6)
+  const NOTE = {
+    G4: 392.0,
+    A4: 440.0,
+    B4: 493.88,
+    C5: 523.25,
+    D5: 587.33,
+    E5: 659.25,
+    F5: 698.46,
+    G5: 783.99,
+    A5: 880.0,
+    C6: 1046.5
+  };
+
+  // Classic "Happy Birthday to You" melody [freq, beats]
+  const hbdMelody = [
+    [NOTE.G4, 0.75], [NOTE.G4, 0.25], [NOTE.A4, 1], [NOTE.G4, 1], [NOTE.C5, 1], [NOTE.B4, 2],
+    [NOTE.G4, 0.75], [NOTE.G4, 0.25], [NOTE.A4, 1], [NOTE.G4, 1], [NOTE.D5, 1], [NOTE.C5, 2],
+    [NOTE.G4, 0.75], [NOTE.G4, 0.25], [NOTE.G5, 1], [NOTE.E5, 1], [NOTE.C5, 1], [NOTE.B4, 1], [NOTE.A4, 1.5],
+    [NOTE.F5, 0.75], [NOTE.F5, 0.25], [NOTE.E5, 1], [NOTE.C5, 1], [NOTE.D5, 1], [NOTE.C5, 2.2]
+  ];
+
+  function ensureAudioCtx() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+    return audioCtx;
+  }
+
+  function playMusicBoxNote(freq, durationSec) {
+    if (!audioCtx || !isHbdPlaying) return;
+    const now = audioCtx.currentTime;
+
+    const osc = audioCtx.createOscillator();
+    const overtone = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    const overtoneGain = audioCtx.createGain();
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+
+    overtone.type = 'triangle';
+    overtone.frequency.setValueAtTime(freq * 2, now);
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.16, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + Math.max(durationSec * 1.45, 0.65));
+
+    overtoneGain.gain.setValueAtTime(0.0001, now);
+    overtoneGain.gain.exponentialRampToValueAtTime(0.035, now + 0.015);
+    overtoneGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+
+    osc.connect(gain);
+    overtone.connect(overtoneGain);
+    overtoneGain.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    osc.start(now);
+    overtone.start(now);
+    osc.stop(now + Math.max(durationSec * 1.5, 0.7));
+    overtone.stop(now + 0.32);
+  }
+
+  function clearHbdTimers() {
+    clearTimeout(hbdLoopTimer);
+    while (hbdStepTimers.length) {
+      clearTimeout(hbdStepTimers.pop());
+    }
+  }
+
+  function scheduleHbdLoop() {
+    if (!isHbdPlaying) return;
+    clearHbdTimers();
+    const beatMs = 430;
+    let offsetMs = 40;
+
+    hbdMelody.forEach(([freq, beats]) => {
+      const durSec = (beats * beatMs) / 1000;
+      const t = setTimeout(() => playMusicBoxNote(freq, durSec), offsetMs);
+      hbdStepTimers.push(t);
+      offsetMs += beats * beatMs;
+    });
+
+    hbdLoopTimer = setTimeout(() => {
+      if (isHbdPlaying) scheduleHbdLoop();
+    }, offsetMs + 600);
+  }
+
+  function startHbdMusic() {
+    ensureAudioCtx();
+    if (isHbdPlaying) return;
+    isHbdPlaying = true;
+    hbdMusicBtn.classList.add('is-playing');
+    hbdMusicBtn.textContent = '🔊 กำลังเล่นเพลง HBD (แตะเพื่อปิด)';
+    scheduleHbdLoop();
+  }
+
+  function stopHbdMusic() {
+    isHbdPlaying = false;
+    clearHbdTimers();
+    hbdMusicBtn.classList.remove('is-playing');
+    hbdMusicBtn.textContent = '🎵 เปิดเพลง HBD คลอก่อนเป่า';
+  }
 
   // ===========================
   // Ambient Floating Icons
@@ -195,7 +324,23 @@
   requestAnimationFrame(tick);
 
   // ===========================
-  // Interactions
+  // YouTube Player Helpers
+  // ===========================
+  function loadYouTubeTrack(index, autoplay = true) {
+    const track = lyknTracks[index] || lyknTracks[0];
+    const autoParam = autoplay ? 1 : 0;
+    ytPlayer.src = `https://www.youtube.com/embed/${track.id}?autoplay=${autoParam}&playsinline=1&rel=0&modestbranding=1`;
+    ytPills.forEach((pill, i) => {
+      pill.classList.toggle('is-active', i === index);
+    });
+  }
+
+  function stopYouTubeTrack() {
+    ytPlayer.src = '';
+  }
+
+  // ===========================
+  // Toast Helpers
   // ===========================
   function showToastMessage(msg) {
     playfulToast.textContent = msg;
@@ -212,9 +357,63 @@
     showToastMessage(msg);
   }
 
-  envelopeBtn.addEventListener('click', (e) => {
+  // ===========================
+  // Stage 1: Cake Interactions
+  // ===========================
+  hbdMusicBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (isHbdPlaying) {
+      stopHbdMusic();
+    } else {
+      startHbdMusic();
+    }
+  });
+
+  cakeBtn.addEventListener('click', () => {
+    if (isBlown) return;
+    isBlown = true;
+
+    // Start HBD music box automatically if not already playing
+    if (!isHbdPlaying) {
+      startHbdMusic();
+    }
+
+    cakeScene.classList.add('is-blown');
+    cakeSubtitle.textContent = 'เย้! 26 ขวบแล้ว ขอให้คำอธิษฐานเป็นจริงทุกข้อนะ ✨';
+    cakeControls.classList.add('hidden');
+
+    const rect = cakeBtn.getBoundingClientRect();
+    createBurst(rect.left + rect.width / 2, rect.top + 60, 52, 1.1);
+    setTimeout(() => launchCelebrationShow(), 250);
+
+    setTimeout(() => {
+      cakeNext.classList.remove('hidden');
+    }, 650);
+  });
+
+  toEnvelopeBtn.addEventListener('click', () => {
+    if (isTransitioning) return;
+    isTransitioning = true;
+    cakeStage.classList.add('fade-out');
+
+    setTimeout(() => {
+      cakeStage.classList.add('hidden');
+      cakeStage.classList.remove('fade-out');
+      envelopeStage.classList.remove('hidden');
+      envelopeStage.setAttribute('aria-hidden', 'false');
+      isTransitioning = false;
+    }, 440);
+  });
+
+  // ===========================
+  // Stage 2: Envelope Interactions
+  // ===========================
+  envelopeBtn.addEventListener('click', () => {
     if (isTransitioning || isOpened) return;
     isTransitioning = true;
+
+    // Stop HBD music box so LYKN YouTube audio takes over cleanly
+    stopHbdMusic();
 
     const rect = envelopeBtn.getBoundingClientRect();
     const cx = rect.left + rect.width / 2;
@@ -234,8 +433,21 @@
       letterStage.setAttribute('aria-hidden', 'false');
       isOpened = true;
       isTransitioning = false;
+      loadYouTubeTrack(0, true);
       launchCelebrationShow();
     }, 920);
+  });
+
+  // ===========================
+  // Stage 3: Letter Interactions
+  // ===========================
+  ytPills.forEach((pill) => {
+    pill.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const idx = Number(pill.dataset.track) || 0;
+      loadYouTubeTrack(idx, true);
+      showToastMessage(lyknTracks[idx].toast);
+    });
   });
 
   fireworkBtn.addEventListener('click', (e) => {
@@ -244,33 +456,34 @@
     showPlayfulToast();
   });
 
-  if (lyknEggBtn) {
-    lyknEggBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const item = lyknTracks[trackIndex % lyknTracks.length];
-      trackIndex += 1;
-      trackTitle.textContent = item.title;
-      showToastMessage(item.toast);
-      const rect = lyknEggBtn.getBoundingClientRect();
-      createBurst(rect.left + rect.width / 2, rect.top, 30, 0.9);
-    });
-  }
-
   replayBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     if (isTransitioning) return;
+
+    stopYouTubeTrack();
+    stopHbdMusic();
+
     isOpened = false;
+    isBlown = false;
     playfulToast.classList.remove('show');
+
     letterStage.classList.add('hidden');
     letterStage.setAttribute('aria-hidden', 'true');
     envelope.classList.remove('is-open');
-    envelopeStage.classList.remove('hidden');
+    envelopeStage.classList.add('hidden');
+    envelopeStage.setAttribute('aria-hidden', 'true');
+
+    cakeScene.classList.remove('is-blown');
+    cakeSubtitle.textContent = 'อธิษฐานในใจ แล้วแตะที่เค้กเพื่อเป่าเทียนนะ 🕯️';
+    cakeControls.classList.remove('hidden');
+    cakeNext.classList.add('hidden');
+    cakeStage.classList.remove('hidden');
   });
 
   // Tap anywhere after opening to pop a mini pastel firework
   document.addEventListener('pointerdown', (e) => {
     if (!isOpened) return;
-    if (e.target.closest('button')) return;
+    if (e.target.closest('button') || e.target.closest('.yt-box')) return;
     createBurst(e.clientX, e.clientY, 26, 0.85);
   });
 })();
