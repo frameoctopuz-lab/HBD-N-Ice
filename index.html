@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#1C1917" />
+  <meta name="theme-color" content="#FAF6F1" />
   <title>🎂 Happy 26th Birthday</title>
   <meta name="description" content="สุขสันต์วันเกิดครบ 26 ปีน้าาา 🎂" />
 
@@ -28,7 +28,7 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎂</text></svg>" />
   <link rel="stylesheet" href="style.css" />
 </head>
-<body class="is-dark">
+<body class="is-lit-intro">
   <!-- Ambient floating warm bokeh & subtle sparkles -->
   <div class="ambient-bg" aria-hidden="true">
     <span class="orb orb-1"></span>
@@ -37,43 +37,99 @@
     <div id="floating-layer" class="floating-layer"></div>
   </div>
 
+  <!-- Light-on Flicker Veil -->
+  <div id="light-veil" class="light-veil" aria-hidden="true"></div>
+
   <!-- Fireworks & Confetti Canvas -->
   <canvas id="fx-canvas" aria-hidden="true"></canvas>
 
   <main class="stage">
-    <!-- STAGE 0: Dark Room Light Switch Surprise -->
-    <section id="dark-stage" class="dark-stage" aria-label="เปิดไฟเซอร์ไพรส์">
-      <button
-        id="light-switch-btn"
-        class="lamp-btn"
-        type="button"
-        aria-label="แตะเพื่อเปิดไฟ"
-      >
-        <span class="lamp-glow" aria-hidden="true"></span>
-        <span class="lamp-bulb" aria-hidden="true">💡</span>
-      </button>
-      <p class="dark-title">มืดจัง…</p>
-      <p class="dark-subtitle">แตะที่หลอดไฟเพื่อเปิดไฟหน่อย</p>
+    <!-- STAGE 0: Bright Room with 3 Ceiling Lamps -> Wall Switch to Turn Off -->
+    <section id="switch-stage" class="switch-stage" aria-label="ปิดไฟเซอร์ไพรส์">
+      <div class="ceiling-lamps" aria-hidden="true">
+        <div class="pendant pendant-1">
+          <span class="pendant-cord"></span>
+          <span class="pendant-cap"></span>
+          <span class="pendant-bulb"></span>
+          <span class="pendant-beam"></span>
+        </div>
+        <div class="pendant pendant-2">
+          <span class="pendant-cord"></span>
+          <span class="pendant-cap"></span>
+          <span class="pendant-bulb"></span>
+          <span class="pendant-beam"></span>
+        </div>
+        <div class="pendant pendant-3">
+          <span class="pendant-cord"></span>
+          <span class="pendant-cap"></span>
+          <span class="pendant-bulb"></span>
+          <span class="pendant-beam"></span>
+        </div>
+      </div>
+
+      <div class="switch-center">
+        <p class="switch-title"><span class="phrase">สว่างจัง . . .</span></p>
+        <p class="switch-subtitle"><span class="phrase">ช่วยปิดไฟให้หน่อย</span></p>
+
+        <button
+          id="light-switch-btn"
+          class="wall-switch"
+          type="button"
+          aria-label="แตะสวิตช์เพื่อปิดไฟ"
+        >
+          <span class="switch-halo" aria-hidden="true"></span>
+          <span class="switch-plate" aria-hidden="true">
+            <span class="switch-screw screw-top"></span>
+            <span class="switch-track">
+              <span class="switch-label label-on">ON</span>
+              <span class="switch-label label-off">OFF</span>
+              <span class="switch-thumb">
+                <svg class="switch-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 18h6" />
+                  <path d="M10 22h4" />
+                  <path d="M12 2a7 7 0 0 0-4 12.7c.7.5 1 1.2 1 2v.3h6v-.3c0-.8.3-1.5 1-2A7 7 0 0 0 12 2z" />
+                </svg>
+              </span>
+            </span>
+            <span class="switch-screw screw-bottom"></span>
+          </span>
+        </button>
+
+        <p class="switch-hint"><span class="phrase">กดสวิตช์เพื่อปิดไฟ</span></p>
+      </div>
     </section>
 
-    <!-- STAGE 1: Birthday Cake (Interactive 2 & 6 Number Candles + HBD Music Box) -->
-    <section id="cake-stage" class="cake-stage hidden" aria-label="เป่าเค้กวันเกิด" aria-hidden="true">
-      <div class="top-pill">Make a Wish</div>
-      <h1 class="intro-title">มาเป่าเค้กกัน 🎂</h1>
-      <p class="intro-subtitle" id="cake-subtitle">หลับตาอธิษฐานในใจก่อนนะ</p>
+    <!-- STAGE 1: Birthday Cake (Approaches in dark -> Make a Wish & Blow Candles -> Lights On & HBD) -->
+    <section id="cake-stage" class="cake-stage in-dark hidden" aria-label="เป่าเค้กวันเกิด" aria-hidden="true">
+      <div class="cake-header">
+        <h1 class="intro-title is-invisible" id="cake-title">
+          <span class="phrase">สุขสันต์วันเกิดน้าา</span>
+          <span class="phrase">หนูไอซ์ 🎂</span>
+        </h1>
+        <p class="intro-subtitle is-invisible" id="cake-subtitle">
+          <span class="phrase">หลับตาแล้วตั้งใจอธิษฐานนะ ✨</span>
+        </p>
+      </div>
 
       <div class="cake-wrapper">
         <div class="cake-scene" id="cake-scene">
+          <!-- Warm candlelight glow in the dark room -->
+          <div class="candle-aura" aria-hidden="true"></div>
+
           <!-- Interactive Number Candles: 2 and 6 -->
           <div class="number-candles">
             <button
               class="num-candle"
               id="candle-2"
               type="button"
+              disabled
               aria-label="แตะเพื่อเป่าเทียนเลข 2"
             >
               <span class="flame" aria-hidden="true"></span>
-              <span class="smoke" aria-hidden="true"></span>
+              <span class="blow-gust" aria-hidden="true"></span>
+              <span class="smoke smoke-1" aria-hidden="true"></span>
+              <span class="smoke smoke-2" aria-hidden="true"></span>
+              <span class="smoke smoke-3" aria-hidden="true"></span>
               <span class="wick" aria-hidden="true"></span>
               <span class="candle-digit">2</span>
             </button>
@@ -82,10 +138,14 @@
               class="num-candle"
               id="candle-6"
               type="button"
+              disabled
               aria-label="แตะเพื่อเป่าเทียนเลข 6"
             >
               <span class="flame" aria-hidden="true"></span>
-              <span class="smoke" aria-hidden="true"></span>
+              <span class="blow-gust" aria-hidden="true"></span>
+              <span class="smoke smoke-1" aria-hidden="true"></span>
+              <span class="smoke smoke-2" aria-hidden="true"></span>
+              <span class="smoke smoke-3" aria-hidden="true"></span>
               <span class="wick" aria-hidden="true"></span>
               <span class="candle-digit">6</span>
             </button>
@@ -112,10 +172,10 @@
         </div>
       </div>
 
-      <div class="cake-controls" id="cake-controls">
+      <div class="cake-controls is-invisible" id="cake-controls">
         <div class="tap-hint" id="cake-hint">
           <span class="hint-dot"></span>
-          <span id="cake-hint-text">แตะที่เทียนเลข 2 กับ 6 ทีละอันนะ 🕯️</span>
+          <span id="cake-hint-text">แตะที่เทียนทีละเล่มนะ 🕯️</span>
         </div>
       </div>
 
@@ -128,9 +188,8 @@
 
     <!-- STAGE 2: Sealed Envelope (28 ธ.ค.) -->
     <section id="envelope-stage" class="envelope-stage hidden" aria-label="ซองจดหมายวันเกิด" aria-hidden="true">
-      <div class="top-pill">28 ธ.ค.</div>
+      <div class="top-pill date-pill">28 ธ.ค.</div>
       <h1 class="intro-title">For You ✉️</h1>
-      <p class="intro-subtitle">เปิดอ่านดูสิ มีอะไรอยากบอกนิดหน่อย</p>
 
       <button
         id="envelope-btn"
@@ -170,7 +229,6 @@
       <article class="letter-card" id="letter-card">
         <header class="card-header">
           <p class="script-title">Happy 26th Birthday</p>
-          <h2 class="thai-title">สุขสันต์วันเกิดน้าาา</h2>
         </header>
 
         <div class="divider" aria-hidden="true">
@@ -178,33 +236,41 @@
         </div>
 
         <div class="letter-body">
-          <p class="greeting">ถึง น้องไอซ์,</p>
+          <p class="greeting"><span class="phrase">ถึง หนูไอซ์, 🌷</span></p>
 
           <p>
-            เผลอแป๊บเดียวก็ <strong>26 ขวบ</strong> แล้วนะ
-            <span class="cheeky">(ยังเด็กอยู่แหละ… มั้ง 😜)</span>
+            <span class="phrase">เผลอแป๊บเดียวก็</span>
+            <span class="phrase"><strong>26 ขวบ</strong> แล้วนะ</span><br />
+            <span class="cheeky phrase">(ยังเด็กอยู่แหละ… มั้ง 😜)</span>
           </p>
 
           <p>
-            นับจากวันนี้ ขอให้เป็นปีที่หนูมีความสุขที่สุด
-            ยิ้มเยอะๆ กินของอร่อยให้ครบทุกอย่างที่อยากกิน
-            กดบัตรคอนได้ทุกงาน
-            ไม่ต้องปวดหัวกับเรื่องอะไรทั้งนั้น ใครทำให้หงุดหงิดก็ปล่อยผ่านไปเลย
+            <span class="phrase">นับจากวันนี้</span>
+            <span class="phrase">ขอให้เป็นปีที่หนู</span><wbr><span class="phrase">มีความสุขที่สุด</span>
+            <span class="phrase">ยิ้มเยอะๆ 😊</span>
+            <span class="phrase">ได้กินแต่ของอร่อยๆ 🍰</span>
+            <span class="phrase">กดบัตรคอนได้ทุกงาน 🎫</span>
+            <span class="phrase">ไม่ต้องปวดหัว</span><wbr><span class="phrase">กับเรื่องอะไรทั้งนั้น</span>
+            <span class="phrase">ใครทำให้หงุดหงิด</span><wbr><span class="phrase">ก็ปล่อยผ่านไปเลย</span>
           </p>
 
           <p>
-            ขอให้ทุกก้าวใหม่ๆ ที่กำลังเริ่มต้นราบรื่น
-            ได้เจอแต่ที่ที่ใช่และคนรอบข้างที่น่ารักกับหนู
+            <span class="phrase">ขอให้ทุกก้าวใหม่ๆ</span>
+            <span class="phrase">ที่กำลังเริ่มต้นราบรื่น</span>
+            <span class="phrase">ได้เจอแต่ที่ที่เหมาะกับหนู</span><wbr><span class="phrase">และคนรอบข้าง</span><wbr><span class="phrase">ที่น่ารักกับหนู 🤍</span>
           </p>
 
           <p>
-            ขอบคุณที่เกิดมาเป็นความสดใสเล็กๆ ของโลกใบนี้
-            ขอให้ทุกวันต่อจากนี้ใจดีกับหนูเสมอนะ
+            <span class="phrase">ขอบคุณที่เป็นความสดใสเล็กๆ</span>
+            <span class="phrase">ของโลกใบนี้ ☀️</span><br />
+            <span class="phrase">ขอให้ทุกวันต่อจากนี้</span><wbr><span class="phrase">ใจดีกับหนูเสมอนะ ✨</span>
           </p>
 
           <p class="closing">
-            ดูแลตัวเองดีๆ ด้วยล่ะ อย่านอนดึกนัก พักผ่อนเยอะๆ<br />
-            แล้วก็ขอให้น่ารักแบบนี้ไปตลอดเลย
+            <span class="phrase">ดูแลตัวเองดีๆ ด้วยล่ะ</span>
+            <span class="phrase">อย่านอนดึกนัก</span>
+            <span class="phrase">พักผ่อนเยอะๆ 🌙</span><br />
+            <span class="phrase">แล้วก็ขอให้น่ารักแบบนี้</span><wbr><span class="phrase">ไปตลอดเลย 🫶🏻</span>
           </p>
         </div>
       </article>
