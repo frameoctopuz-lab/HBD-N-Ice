@@ -33,6 +33,16 @@ body {
   color: var(--ink);
   background: linear-gradient(165deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bottom) 100%);
   -webkit-font-smoothing: antialiased;
+  transition: background 0.9s ease;
+}
+
+/* Dark Room Initial State */
+body.is-dark {
+  background: radial-gradient(circle at 50% 42%, #2c2623 0%, #191614 75%);
+}
+
+body.is-dark .ambient-bg {
+  opacity: 0;
 }
 
 /* Ambient Background */
@@ -42,6 +52,7 @@ body {
   pointer-events: none;
   overflow: hidden;
   z-index: 0;
+  transition: opacity 0.9s ease;
 }
 
 .orb {
@@ -143,6 +154,80 @@ body {
   display: none !important;
 }
 
+/* ===========================
+   STAGE 0: DARK ROOM SWITCH
+   =========================== */
+.dark-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  transition: opacity 0.55s ease, transform 0.55s ease;
+}
+
+.dark-stage.fade-out {
+  opacity: 0;
+  transform: scale(1.08);
+  pointer-events: none;
+}
+
+.lamp-btn {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 232, 194, 0.25);
+  background: radial-gradient(circle, rgba(255, 224, 168, 0.16) 0%, rgba(255, 224, 168, 0.04) 70%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  outline: none;
+  touch-action: manipulation;
+  box-shadow: 0 0 36px rgba(255, 214, 145, 0.14);
+  animation: lampPulse 2.6s ease-in-out infinite;
+  transition: transform 0.2s ease, box-shadow 0.35s ease, background 0.35s ease;
+}
+
+.lamp-btn:active {
+  transform: scale(0.94);
+}
+
+.lamp-btn.is-lit {
+  background: radial-gradient(circle, rgba(255, 240, 200, 0.95) 0%, rgba(255, 214, 145, 0.5) 70%);
+  box-shadow: 0 0 110px 45px rgba(255, 230, 176, 0.85);
+}
+
+.lamp-bulb {
+  font-size: 2.7rem;
+  filter: drop-shadow(0 0 12px rgba(255, 218, 140, 0.45));
+}
+
+@keyframes lampPulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 28px rgba(255, 214, 145, 0.12);
+  }
+  50% {
+    transform: scale(1.05);
+    box-shadow: 0 0 46px rgba(255, 214, 145, 0.24);
+  }
+}
+
+.dark-title {
+  margin: 26px 0 6px;
+  font-family: 'Mali', cursive;
+  font-size: 1.55rem;
+  font-weight: 600;
+  color: #f4ebe1;
+}
+
+.dark-subtitle {
+  margin: 0;
+  font-size: 0.92rem;
+  color: #b7a99d;
+}
+
 /* Shared Intro Elements */
 .cake-stage,
 .envelope-stage {
@@ -175,7 +260,6 @@ body {
   font-size: 0.78rem;
   font-weight: 500;
   letter-spacing: 0.08em;
-  text-transform: uppercase;
   box-shadow: 0 6px 16px rgba(130, 96, 84, 0.06);
   backdrop-filter: blur(8px);
 }
@@ -212,7 +296,6 @@ body {
   padding-top: 72px;
 }
 
-/* Interactive 2 & 6 Number Candles */
 .number-candles {
   position: absolute;
   top: 0;
@@ -433,7 +516,7 @@ body {
 }
 
 /* ===========================
-   STAGE 2: ENVELOPE (Warm Linen & Dusty Rose Seal)
+   STAGE 2: ENVELOPE
    =========================== */
 .envelope-wrapper {
   position: relative;
@@ -685,7 +768,7 @@ body {
   width: 100%;
   background: linear-gradient(180deg, #fffefb 0%, #fcf8f3 100%);
   border-radius: 24px;
-  padding: 34px 24px 26px;
+  padding: 34px 24px 28px;
   border: 1.5px solid var(--paper-edge);
   box-shadow:
     0 24px 60px rgba(128, 96, 84, 0.14),
@@ -779,33 +862,6 @@ body {
   color: #4d3e3a;
 }
 
-/* Playful Toast */
-.playful-toast {
-  min-height: 24px;
-  margin-top: 16px;
-  text-align: center;
-  font-family: 'Mali', cursive;
-  font-size: 0.92rem;
-  font-weight: 600;
-  color: var(--accent-deep);
-  opacity: 0;
-  transform: translateY(6px);
-  transition: opacity 0.3s ease, transform 0.3s ease;
-}
-
-.playful-toast.show {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-/* Action Buttons */
-.card-actions {
-  margin-top: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
 .btn-primary {
   width: 100%;
   border: none;
@@ -847,7 +903,7 @@ body {
     height: 180px;
   }
   .letter-card {
-    padding: 28px 18px 22px;
+    padding: 28px 18px 24px;
   }
   .letter-body {
     font-size: 0.96rem;
