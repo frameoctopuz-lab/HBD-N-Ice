@@ -1579,16 +1579,19 @@ body.is-dark .ambient-bg {
   color: var(--ink-muted);
 }
 
-.footer-mini-cake {
-  width: 44px;
-  height: 32px;
+.footer-wesley {
+  width: 36px;
+  height: auto;
   flex-shrink: 0;
   margin-top: -2px;
-  filter: drop-shadow(0 2px 5px rgba(155, 118, 96, 0.2));
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 2px 5px rgba(128, 96, 84, 0.16));
 }
 
 .footer-lykyou {
-  width: 30px;
+  width: 37px;
   height: auto;
   flex-shrink: 0;
   margin-top: -2px;

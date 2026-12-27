@@ -21,6 +21,7 @@
   const envelope = document.getElementById('envelope');
 
   const letterStage = document.getElementById('letter-stage');
+  const cardMascotWesley = document.getElementById('card-mascot-wesley');
   const cardMascotLykyou = document.getElementById('card-mascot-lykyou');
   const saveCardBtn = document.getElementById('save-card-btn');
   const saveCardLabel = document.getElementById('save-card-label');
@@ -998,102 +999,6 @@
     c.closePath();
   }
 
-  function drawCanvasMiniCake(c, cx, topY, scale = 1) {
-    c.save();
-    c.translate(cx, topY);
-    if (scale !== 1) c.scale(scale, scale);
-
-    // Warm candlelight glow
-    [-16, 16].forEach((fx) => {
-      const glow = c.createRadialGradient(fx, 14, 2, fx, 14, 24);
-      glow.addColorStop(0, 'rgba(255, 226, 142, 0.72)');
-      glow.addColorStop(1, 'rgba(255, 226, 142, 0)');
-      c.fillStyle = glow;
-      c.beginPath();
-      c.arc(fx, 14, 24, 0, Math.PI * 2);
-      c.fill();
-
-      // Flame outer
-      c.fillStyle = '#F4A259';
-      c.beginPath();
-      c.moveTo(fx, 0);
-      c.quadraticCurveTo(fx + 7, 10, fx, 19);
-      c.quadraticCurveTo(fx - 7, 10, fx, 0);
-      c.fill();
-
-      // Flame inner
-      c.fillStyle = '#FFF5BD';
-      c.beginPath();
-      c.moveTo(fx, 6);
-      c.quadraticCurveTo(fx + 3.5, 11.5, fx, 16.5);
-      c.quadraticCurveTo(fx - 3.5, 11.5, fx, 6);
-      c.fill();
-    });
-
-    // Candles
-    drawRoundedRectPath(c, -21, 20, 10, 26, 5);
-    c.fillStyle = '#CC8A72';
-    c.fill();
-
-    drawRoundedRectPath(c, 11, 20, 10, 26, 5);
-    c.fillStyle = '#BE7470';
-    c.fill();
-
-    // Top tier
-    drawRoundedRectPath(c, -52, 44, 104, 38, 14);
-    c.fillStyle = '#E8C9B5';
-    c.fill();
-    c.strokeStyle = '#D8B39C';
-    c.lineWidth = 3;
-    c.stroke();
-
-    // Top icing band
-    drawRoundedRectPath(c, -52, 44, 104, 14, 10);
-    c.fillStyle = '#FFFDF9';
-    c.fill();
-    [-38, -19, 0, 19, 38].forEach((dx, i) => {
-      drawRoundedRectPath(c, dx - 7, 50, 14, i % 2 === 0 ? 15 : 20, 7);
-      c.fillStyle = '#FFFDF9';
-      c.fill();
-    });
-
-    // Bottom tier
-    drawRoundedRectPath(c, -76, 80, 152, 44, 16);
-    c.fillStyle = '#F2DEC9';
-    c.fill();
-    c.strokeStyle = '#DEC0AA';
-    c.lineWidth = 3;
-    c.stroke();
-
-    // Bottom icing drips
-    drawRoundedRectPath(c, -76, 80, 152, 13, 10);
-    c.fillStyle = '#DFBEB0';
-    c.fill();
-    [-58, -35, -12, 12, 35, 58].forEach((dx, i) => {
-      drawRoundedRectPath(c, dx - 8, 86, 16, i % 2 === 0 ? 14 : 19, 8);
-      c.fillStyle = '#DFBEB0';
-      c.fill();
-    });
-
-    // Pearls
-    c.fillStyle = '#FFFDF9';
-    [-56, -34, -12, 12, 34, 56].forEach((px) => {
-      c.beginPath();
-      c.arc(px, 115, 4, 0, Math.PI * 2);
-      c.fill();
-    });
-
-    // Plate
-    drawRoundedRectPath(c, -94, 123, 188, 14, 7);
-    c.fillStyle = '#D9C9BC';
-    c.fill();
-    drawRoundedRectPath(c, -86, 123, 172, 6, 3);
-    c.fillStyle = '#FFFFFF';
-    c.fill();
-
-    c.restore();
-  }
-
   function drawRotatedMascot(c, imgEl, cx, cy, targetW, angleDeg) {
     if (!imgEl || !imgEl.complete || !imgEl.naturalWidth) return;
     const ratio = imgEl.naturalHeight / imgEl.naturalWidth;
@@ -1306,7 +1211,7 @@
     c.fillText('พักผ่อนเยอะๆ 🌙', boxX + 36, y + 108);
     c.fillText('แล้วก็ขอให้น่ารักแบบนี้ไปตลอดเลย 🫶🏻', boxX + 36, y + 158);
 
-    // 7. Footer Keepsake Stamp ([Mini-Cake] 28 DEC 2026 [Small LYKYOU])
+    // 7. Footer Keepsake Stamp ([Wesley] 28 DEC 2026 [Small LYKYOU])
     const footerY = cardY + cardH - 62;
     c.strokeStyle = 'rgba(226, 212, 200, 0.58)';
     c.lineWidth = 2;
@@ -1318,23 +1223,26 @@
     const footerText = '28 DEC 2026';
     c.font = '500 24px "Prompt", sans-serif';
     const textW = c.measureText(footerText).width;
-    const cakeScale = 0.4;
-    const cakeW = 188 * cakeScale;
     const gap = 18;
+    const hasWesley = includeMascots && cardMascotWesley && cardMascotWesley.complete && cardMascotWesley.naturalWidth > 0;
+    const wesleyW = hasWesley ? 62 : 0;
     const hasLykyou = includeMascots && cardMascotLykyou && cardMascotLykyou.complete && cardMascotLykyou.naturalWidth > 0;
-    const lykyouW = hasLykyou ? 54 : 0;
-    const totalW = cakeW + gap + textW + (hasLykyou ? gap + lykyouW : 0);
+    const lykyouW = hasLykyou ? 63 : 0;
+    const totalW = (hasWesley ? wesleyW + gap : 0) + textW + (hasLykyou ? gap + lykyouW : 0);
     const startX = (W - totalW) / 2;
 
-    drawCanvasMiniCake(c, startX + cakeW / 2, footerY - 30, cakeScale);
+    if (hasWesley) {
+      drawRotatedMascot(c, cardMascotWesley, startX + wesleyW / 2, footerY - 2, wesleyW, 0);
+    }
 
+    const textStartX = startX + (hasWesley ? wesleyW + gap : 0);
     c.textAlign = 'left';
     c.textBaseline = 'middle';
     c.fillStyle = '#9B8B84';
-    c.fillText(footerText, startX + cakeW + gap, footerY + 2);
+    c.fillText(footerText, textStartX, footerY + 2);
 
     if (hasLykyou) {
-      drawRotatedMascot(c, cardMascotLykyou, startX + cakeW + gap + textW + gap + lykyouW / 2, footerY - 2, lykyouW, 15);
+      drawRotatedMascot(c, cardMascotLykyou, textStartX + textW + gap + lykyouW / 2, footerY - 2, lykyouW, 15);
     }
 
     try {
